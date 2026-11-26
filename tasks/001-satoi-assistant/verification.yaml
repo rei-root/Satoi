@@ -1,5 +1,5 @@
 task_id: 001-satoi-assistant
-ts: '2026-11-26T18:55:12+00:00'
+ts: '2026-11-26T20:00:10+00:00'
 layer1:
   status: pass
   items:
@@ -99,6 +99,15 @@ layer3:
   - E2E-19
   - E2E-20
   - E2E-21
+  - E2E-101
+  - E2E-102
+  - E2E-103
+  - E2E-104
+  - E2E-105
+  - E2E-106
+  - E2E-107
+  - E2E-108
+  - E2E-109
 pytest_result:
   exit_code: 0
   argv:
@@ -179,10 +188,38 @@ pytest_result:
   - tests/e2e/test_panel_region.py::test_region_is_picked_and_visible
   - tests/e2e/test_panel_region.py::test_only_the_field_inside_the_region_is_filled
   - tests/e2e/test_panel_region.py::test_region_can_be_cleared
-  stdout_tail: '.....................................................................    [100%]
+  - tests/unit/test_markdown.py::test_blocks_are_recognised
+  - tests/unit/test_markdown.py::test_heading_and_list_are_parsed
+  - tests/unit/test_markdown.py::test_code_and_quote_are_parsed
+  - tests/unit/test_markdown.py::test_inline_constructs_are_recognised
+  - tests/unit/test_markdown.py::test_underscores_inside_words_are_not_italics
+  - tests/unit/test_errors.py::test_known_failures_have_their_own_explanation
+  - tests/unit/test_errors.py::test_every_explanation_starts_with_the_stop_notice
+  - tests/unit/test_errors.py::test_unknown_failure_gets_a_general_explanation
+  - tests/unit/test_errors.py::test_images_the_model_cannot_use_are_explained
+  - tests/unit/test_autofill_plan.py::test_field_is_found_by_its_number
+  - tests/integration/test_markdown_render.py::test_markdown_becomes_elements
+  - tests/integration/test_markdown_render.py::test_links_are_safe_and_open_in_a_new_tab
+  - tests/integration/test_markdown_render.py::test_no_raw_markup_leaks_into_the_page
+  - tests/integration/test_image_context.py::test_only_available_images_are_sent
+  - tests/integration/test_image_context.py::test_skipped_images_are_reported_with_a_reason
+  - tests/integration/test_image_context.py::test_the_number_of_images_is_limited
+  - tests/e2e/test_panel_markdown.py::test_markdown_is_rendered
+  - tests/e2e/test_panel_markdown.py::test_raw_markup_is_not_shown
+  - tests/e2e/test_panel_errors.py::test_failure_is_shown_as_a_separate_message
+  - tests/e2e/test_panel_errors.py::test_technical_details_are_not_shown
+  - tests/e2e/test_panel_errors.py::test_the_panel_stays_usable_after_a_failure
+  - tests/e2e/test_panel_actions.py::test_search_and_fill_are_visible
+  - tests/e2e/test_panel_actions.py::test_technical_commands_are_hidden_from_the_user
+  - tests/e2e/test_panel_actions.py::test_field_inside_the_region_is_filled
+  - tests/e2e/test_panel_actions.py::test_without_a_region_the_field_is_left_alone_and_the_reason_is_shown
+  stdout_tail: '........................................................................
+    [ 76%]
 
-    69 passed in 30.93s
+    ......................                                                   [100%]
+
+    94 passed in 59.69s
 
     '
-  passed: 69
+  passed: 94
 combined: accepted
