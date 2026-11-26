@@ -147,6 +147,9 @@ export async function createPanelEnv({ storage = {}, respond = null } = {}) {
     runtime: {
       getURL: (relative) => `moz-extension://test/${relative}`,
     },
+    i18n: {
+      getMessage: (key) => `browser:${key}`,
+    },
     sidebarAction: {
       async close() {},
     },

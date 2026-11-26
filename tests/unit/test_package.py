@@ -46,6 +46,18 @@ def test_panel_markup_holds_no_hardcoded_labels():
     assert re.sub(r"\s+", " ", text).strip() == ""
 
 
+def test_every_label_used_by_the_panel_exists_in_locales():
+    source = (EXTENSION / "src/panel.js").read_text(encoding="utf-8")
+    used = set(re.findall(r'(?<![A-Za-z0-9_$.])t\("([A-Za-z0-9_]+)"', source))
+    assert used
+    english = read_json(EXTENSION / "_locales/en/messages.json")
+    russian = read_json(EXTENSION / "_locales/ru/messages.json")
+    missing_en = sorted(used - set(english))
+    missing_ru = sorted(used - set(russian))
+    assert missing_en == []
+    assert missing_ru == []
+
+
 def test_excluded_capabilities_are_absent_from_the_source():
     sources = sorted((EXTENSION / "src").rglob("*.js"))
     joined = "\n".join(path.read_text(encoding="utf-8") for path in sources)

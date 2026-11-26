@@ -41,14 +41,22 @@ export function substitute(template, params) {
 
 /**
  * Сделать переводчик по набору сообщений.
- * Отсутствующий ключ — сам ключ: он виден на экране и его можно найти.
+ *
+ * `lookup` — запасной источник строки (например, `browser.i18n.getMessage`),
+ * если ключа нет в файле локализации. Отсутствующий совсем ключ — сам ключ:
+ * он виден на экране и его можно найти.
  */
-export function createTranslator(messages) {
+export function createTranslator(messages, lookup) {
   const table = messages && typeof messages === "object" ? messages : {};
   return function translate(key, params) {
     const entry = table[key];
-    const text =
-      entry && typeof entry.message === "string" ? entry.message : String(key);
+    let text = entry && typeof entry.message === "string" ? entry.message : "";
+    if (!text && typeof lookup === "function") {
+      text = String(lookup(key) ?? "");
+    }
+    if (!text) {
+      return String(key);
+    }
     return substitute(text, params);
   };
 }
@@ -60,8 +68,12 @@ export function createTranslator(messages) {
  * (`browser.runtime.getURL`). `fetchImpl` — загрузчик (в браузере — `fetch`).
  * Если файла языка нет, берётся английский: интерфейс должен быть на месте
  * всегда, даже если перевод не загрузился.
+ *
+ * `fallbackGet` — запасной источник строк, когда недоступны все файлы
+ * локализации (например, `browser.i18n.getMessage`). Без него панель
+ * осталась бы пустой, а с ним покажет строки языка браузера.
  */
-export async function loadMessages({ fetchImpl, urlFor, locale }) {
+export async function loadMessages({ fetchImpl, urlFor, locale, fallbackGet }) {
   const wanted = normalizeLocale(locale);
   const codes = wanted === DEFAULT_LOCALE ? [DEFAULT_LOCALE] : [wanted, DEFAULT_LOCALE];
   let lastError = null;
@@ -73,12 +85,15 @@ export async function loadMessages({ fetchImpl, urlFor, locale }) {
       }
       const data = await response.json();
       if (data && typeof data === "object") {
-        return { locale: code, messages: data };
+        return { locale: code, messages: data, fallbackGet };
       }
       throw new Error("файл локализации не разобран");
     } catch (error) {
       lastError = error;
     }
+  }
+  if (typeof fallbackGet === "function") {
+    return { locale: wanted, messages: {}, fallbackGet };
   }
   throw lastError ?? new Error("файлы локализации недоступны");
 }

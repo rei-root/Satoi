@@ -78,8 +78,8 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("app-title").textContent = t("appTitle");
     el("settings-button").title = t("settingsButton");
     el("settings-button").setAttribute("aria-label", t("settingsButton"));
-    el("close-button").title = t("closeButton");
-    el("close-button").setAttribute("aria-label", t("closeButton"));
+    el("close-button").title = t("closePanelButton");
+    el("close-button").setAttribute("aria-label", t("closePanelButton"));
     el("model-label").textContent = t("modelLabel");
     el("add-model-button").textContent = t("addModelButton");
     el("remove-model-button").title = t("removeModelButton");
@@ -448,9 +448,10 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       fetchImpl,
       urlFor: (path) => browser.runtime.getURL(path),
       locale: code,
+      fallbackGet: (key) => browser.i18n?.getMessage?.(key) ?? "",
     });
     state.locale = loaded.locale;
-    state.t = createTranslator(loaded.messages);
+    state.t = createTranslator(loaded.messages, loaded.fallbackGet);
     document.documentElement.lang = state.locale;
     await updateSettings({ locale: code });
     applyLocale();
@@ -628,9 +629,10 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       fetchImpl,
       urlFor: (path) => browser.runtime.getURL(path),
       locale: state.settings.locale,
+      fallbackGet: (key) => browser.i18n?.getMessage?.(key) ?? "",
     });
     state.locale = loaded.locale;
-    state.t = createTranslator(loaded.messages);
+    state.t = createTranslator(loaded.messages, loaded.fallbackGet);
     document.documentElement.lang = state.locale;
     applyThemeToDocument();
     bindEvents();

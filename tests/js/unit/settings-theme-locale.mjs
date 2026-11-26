@@ -1,11 +1,17 @@
 /** Настройки, тема и локализация: умолчания, границы, подстановка. */
 
-import { createTranslator, normalizeLocale, substitute } from "../../../extension/src/locale.js";
+import {
+  createTranslator,
+  loadMessages,
+  normalizeLocale,
+  substitute,
+} from "../../../extension/src/locale.js";
 import { normalizeSettings, REGION_RADIUS_MAX, REGION_RADIUS_MIN } from "../../../extension/src/settings.js";
 import { normalizeTheme, resolveTheme } from "../../../extension/src/theme.js";
 
-export function run() {
+export async function run() {
   return {
+    localeFallback: await localeFallback(),
     defaults: normalizeSettings({}),
     radiusTooSmall: normalizeSettings({ regionRadius: 5 }).regionRadius,
     radiusTooBig: normalizeSettings({ regionRadius: 99999 }).regionRadius,
@@ -30,4 +36,22 @@ export function run() {
     translate: createTranslator({ a: { message: "Hello {{name}}" } })("a", { name: "Bob" }),
     translateMissing: createTranslator({})("missing"),
   };
+}
+
+/**
+ * Если файлы локализации недоступны, панель не должна остаться пустой:
+ * строки берутся из запасного источника.
+ */
+async function localeFallback() {
+  const failingFetch = async () => {
+    throw new Error("файлы недоступны");
+  };
+  const loaded = await loadMessages({
+    fetchImpl: failingFetch,
+    urlFor: (path) => path,
+    locale: "ru",
+    fallbackGet: (key) => `fallback:${key}`,
+  });
+  const translate = createTranslator(loaded.messages, loaded.fallbackGet);
+  return { locale: loaded.locale, text: translate("appTitle") };
 }

@@ -47,3 +47,10 @@ def test_message_substitution_keeps_unknown_names(js):
     assert report["substituteUnknown"] == "Region 10 of {{y}}"
     assert report["translate"] == "Hello Bob"
     assert report["translateMissing"] == "missing"
+
+
+def test_labels_survive_unreachable_locale_files(js):
+    report = js(MODULE, "run")
+    fallback = report["localeFallback"]
+    assert fallback["locale"] == "ru"
+    assert fallback["text"] == "fallback:appTitle"
