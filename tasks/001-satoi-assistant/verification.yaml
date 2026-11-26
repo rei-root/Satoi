@@ -1,5 +1,5 @@
 task_id: 001-satoi-assistant
-ts: '2026-11-26T20:00:10+00:00'
+ts: '2026-11-26T20:11:54+00:00'
 layer1:
   status: pass
   items:
@@ -213,13 +213,14 @@ pytest_result:
   - tests/e2e/test_panel_actions.py::test_technical_commands_are_hidden_from_the_user
   - tests/e2e/test_panel_actions.py::test_field_inside_the_region_is_filled
   - tests/e2e/test_panel_actions.py::test_without_a_region_the_field_is_left_alone_and_the_reason_is_shown
+  - tests/unit/test_errors.py::test_a_rejected_request_with_images_says_so
   stdout_tail: '........................................................................
-    [ 76%]
+    [ 75%]
 
-    ......................                                                   [100%]
+    .......................                                                  [100%]
 
-    94 passed in 59.69s
+    95 passed in 44.42s
 
     '
-  passed: 94
+  passed: 95
 combined: accepted
