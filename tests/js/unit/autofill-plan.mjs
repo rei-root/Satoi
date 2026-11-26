@@ -1,6 +1,10 @@
 /** План действий: что разрешено внутри региона и что отклонено. */
 
-import { matchField, planActions } from "../../../extension/src/autofill.js";
+import {
+  matchField,
+  matchFieldByIndex,
+  planActions,
+} from "../../../extension/src/autofill.js";
 
 const FIELDS = [
   { id: "0", selector: "#email", label: "Email address", tag: "input", x: 100, y: 100 },
@@ -37,5 +41,10 @@ export function run() {
     matchExact: matchField(FIELDS, "Phone number")?.id,
     matchPartial: matchField(FIELDS, "phone")?.id,
     matchMissing: matchField(FIELDS, "нет такого") ?? null,
+    matchByIndex: matchField(FIELDS, "второе поле")?.id,
+    matchByIndexEnglish: matchField(FIELDS, "the 2nd field")?.id,
+    matchByIndexAlone: matchFieldByIndex(FIELDS, "поле 1")?.id,
+    matchByIndexOutOfRange: matchFieldByIndex(FIELDS, "поле 9") ?? null,
+    matchByIndexWithoutWord: matchFieldByIndex(FIELDS, "7") ?? null,
   };
 }

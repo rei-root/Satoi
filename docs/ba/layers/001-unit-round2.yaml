@@ -1,0 +1,61 @@
+- id: UT-101
+  layer: unit
+  covers:
+  - ASSUMED-1
+  file: tests/unit/test_markdown.py
+  fn: test_blocks_are_recognised
+- id: UT-102
+  layer: unit
+  covers:
+  - ASSUMED-1
+  file: tests/unit/test_markdown.py
+  fn: test_heading_and_list_are_parsed
+- id: UT-103
+  layer: unit
+  covers:
+  - ASSUMED-1
+  file: tests/unit/test_markdown.py
+  fn: test_code_and_quote_are_parsed
+- id: UT-104
+  layer: unit
+  covers:
+  - ASSUMED-1
+  file: tests/unit/test_markdown.py
+  fn: test_inline_constructs_are_recognised
+- id: UT-105
+  layer: unit
+  covers:
+  - ASSUMED-1
+  file: tests/unit/test_markdown.py
+  fn: test_underscores_inside_words_are_not_italics
+- id: UT-106
+  layer: unit
+  covers:
+  - ASSUMED-2
+  file: tests/unit/test_errors.py
+  fn: test_known_failures_have_their_own_explanation
+- id: UT-107
+  layer: unit
+  covers:
+  - ASSUMED-2
+  file: tests/unit/test_errors.py
+  fn: test_every_explanation_starts_with_the_stop_notice
+- id: UT-108
+  layer: unit
+  covers:
+  - ASSUMED-2
+  file: tests/unit/test_errors.py
+  fn: test_unknown_failure_gets_a_general_explanation
+- id: UT-109
+  layer: unit
+  covers:
+  - ASSUMED-2
+  - ASSUMED-3
+  file: tests/unit/test_errors.py
+  fn: test_images_the_model_cannot_use_are_explained
+- id: UT-110
+  layer: unit
+  covers:
+  - ASSUMED-4
+  file: tests/unit/test_autofill_plan.py
+  fn: test_field_is_found_by_its_number

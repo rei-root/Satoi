@@ -143,10 +143,6 @@
     "message": "Region selected: center {{x}}, {{y}}, radius {{radius}} px",
     "description": "Status of the selected region."
   },
-  "regionRejected": {
-    "message": "Skipped: outside the selected region.",
-    "description": "Status of a rejected fill action."
-  },
   "summarizeButton": {
     "message": "Summarize the page",
     "description": "Shortcut that asks for a page summary."
@@ -170,10 +166,6 @@
   "statusSearching": {
     "message": "Searching the web...",
     "description": "Status line while the web search tool runs."
-  },
-  "statusError": {
-    "message": "Request failed: {{message}}",
-    "description": "Status line when a request failed."
   },
   "settingsTitle": {
     "message": "Settings",
@@ -262,5 +254,89 @@
   "summarizePrompt": {
     "message": "Summarize this page.",
     "description": "Question sent by the summarize shortcut."
+  },
+  "activityThinking": {
+    "message": "Thinking...",
+    "description": "Action shown while the assistant works."
+  },
+  "activitySearch": {
+    "message": "Searching the web: {{query}}",
+    "description": "Action shown while the assistant searches."
+  },
+  "activityFill": {
+    "message": "Filling in “{{field}}”",
+    "description": "Action shown while the assistant fills a field."
+  },
+  "activityClick": {
+    "message": "Clicking “{{field}}”",
+    "description": "Action shown while the assistant clicks."
+  },
+  "activityFilled": {
+    "message": "Filled in “{{field}}”",
+    "description": "Action shown after the assistant fills a field."
+  },
+  "activityClicked": {
+    "message": "Clicked “{{field}}”",
+    "description": "Action shown after the assistant clicks."
+  },
+  "activitySkippedRegion": {
+    "message": "“{{field}}” is outside the selected region — left untouched",
+    "description": "Action shown when a field is outside the region."
+  },
+  "activityNotFound": {
+    "message": "Could not find a field called “{{field}}” on the page",
+    "description": "Action shown when a field is not found."
+  },
+  "activityNoRegion": {
+    "message": "No region selected — left the fields alone",
+    "description": "Action shown when no region is selected."
+  },
+  "activityAutofillOff": {
+    "message": "Filling fields is switched off in the settings",
+    "description": "Action shown when filling fields is not allowed."
+  },
+  "activityImageSkipped": {
+    "message": "Could not load {{count}} image(s) — answering without them",
+    "description": "Action shown when page images could not be loaded."
+  },
+  "errorStopped": {
+    "message": "The assistant stopped",
+    "description": "Title of the message about a failed request."
+  },
+  "errorKeyRejected": {
+    "message": "The API key was rejected. Check the key and its permissions in the model settings.",
+    "description": "Explanation of a rejected API key."
+  },
+  "errorKeyNotFound": {
+    "message": "The address was not found. Check the base URL and the model identifier.",
+    "description": "Explanation of an unknown address."
+  },
+  "errorKeyRateLimit": {
+    "message": "Too many requests. The service temporarily limits how often you can ask — try again in a minute.",
+    "description": "Explanation of a rate limit."
+  },
+  "errorKeyProvider": {
+    "message": "The model service failed. The problem is on the provider's side — try again later.",
+    "description": "Explanation of a provider failure."
+  },
+  "errorKeyNetwork": {
+    "message": "No connection to the model service. Check the API address and your connection.",
+    "description": "Explanation of a network failure."
+  },
+  "errorKeyPayload": {
+    "message": "The request was too large. Turn off sending images or send fewer of them.",
+    "description": "Explanation of an oversized request."
+  },
+  "errorKeyUnsupported": {
+    "message": "The model cannot work with images. Turn off sending images and try again.",
+    "description": "Explanation of images the model cannot use."
+  },
+  "errorKeyEmpty": {
+    "message": "The model returned an empty answer. Try asking in a different way.",
+    "description": "Explanation of an empty answer."
+  },
+  "errorKeyGeneric": {
+    "message": "The request did not finish. Try again.",
+    "description": "Explanation of an unknown failure."
   }
 }

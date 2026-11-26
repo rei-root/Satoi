@@ -12,6 +12,55 @@ import { isWithinRegion } from "./region.js";
 /** Поля, в которые имеет смысл вводить значение. */
 const EDITABLE_TAGS = ["input", "textarea", "select"];
 
+/** Слова, по которым видно, что речь о поле, а не о его названии. */
+const FIELD_WORDS = /поле|поля|field|fields|input|ввод|кнопк|button/i;
+
+/** Порядковые числительные: «второе поле», «the second field». */
+const ORDINALS = {
+  первый: 1,
+  первое: 1,
+  first: 1,
+  второй: 2,
+  второе: 2,
+  second: 2,
+  третий: 3,
+  третье: 3,
+  third: 3,
+  четвёртый: 4,
+  четвертый: 4,
+  fourth: 4,
+};
+
+/**
+ * Найти поле по номеру: «второе поле», «поле 2», «second field».
+ * Порядок полей — порядок их появления на странице.
+ */
+export function matchFieldByIndex(fields, target) {
+  const text = String(target ?? "").toLowerCase();
+  if (!FIELD_WORDS.test(text)) {
+    return null;
+  }
+  let position = null;
+  const digits = /(\d+)/.exec(text);
+  if (digits) {
+    position = Number(digits[1]);
+  } else {
+    for (const [word, number] of Object.entries(ORDINALS)) {
+      if (text.includes(word)) {
+        position = number;
+        break;
+      }
+    }
+  }
+  if (!position || position < 1) {
+    return null;
+  }
+  const list = fields ?? [];
+  const editable = list.filter((field) => EDITABLE_TAGS.includes(field.tag));
+  const pool = editable.length ? editable : list;
+  return pool[position - 1] ?? null;
+}
+
 /**
  * Найти поле по описанию от модели.
  * Модель видит страницу глазами пользователя и знает, что поле называется
@@ -29,6 +78,10 @@ export function matchField(fields, target) {
   if (exact.length) {
     return exact.find((field) => EDITABLE_TAGS.includes(field.tag)) ?? exact[0];
   }
+  const byIndex = matchFieldByIndex(list, needle);
+  if (byIndex) {
+    return byIndex;
+  }
   const words = needle.split(/\s+/).filter(Boolean);
   const byWord = list.filter((field) =>
     words.some((word) => label(field).includes(word)),
@@ -41,12 +94,17 @@ export function matchField(fields, target) {
  *
  * `region` — круг, в котором ассистент вправе действовать. Региона нет —
  * не действует никто: пустой регион означает отсутствие прав, а не
- * отсутствие ограничений.
+ * отсутствие ограничений. Причина отказа возвращается вместе с действием,
+ * чтобы пользователю можно было сказать словами, что именно не вышло.
  */
 export function planActions({ actions = [], fields = [], region = null }) {
   const apply = [];
   const rejected = [];
   for (const action of actions ?? []) {
+    if (!region) {
+      rejected.push({ action, reason: "no_region" });
+      continue;
+    }
     const field = matchField(fields, action?.target);
     if (!field) {
       rejected.push({ action, reason: "not_found" });
@@ -62,6 +120,7 @@ export function planActions({ actions = [], fields = [], region = null }) {
       type,
       value: type === "fill" ? String(action.value ?? "") : "",
       fieldId: field.id,
+      fieldLabel: field.label,
     });
   }
   return { apply, rejected };

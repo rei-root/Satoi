@@ -25,7 +25,7 @@ def test_without_region_nothing_is_applied(js):
     report = js(MODULE, "run")
     plan = report["withoutRegion"]
     assert plan["apply"] == []
-    assert plan["rejected"][0]["reason"] == "outside_region"
+    assert plan["rejected"][0]["reason"] == "no_region"
 
 
 def test_unknown_field_is_reported(js):
@@ -40,3 +40,12 @@ def test_field_is_found_by_visible_name(js):
     assert report["matchExact"] == "1"
     assert report["matchPartial"] == "1"
     assert report["matchMissing"] is None
+
+
+def test_field_is_found_by_its_number(js):
+    report = js(MODULE, "run")
+    assert report["matchByIndex"] == "1"
+    assert report["matchByIndexEnglish"] == "1"
+    assert report["matchByIndexAlone"] == "0"
+    assert report["matchByIndexOutOfRange"] is None
+    assert report["matchByIndexWithoutWord"] is None

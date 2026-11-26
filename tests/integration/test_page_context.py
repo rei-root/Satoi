@@ -33,9 +33,10 @@ def test_images_are_collected_with_alt_text(js):
 def test_fields_are_collected_with_selectors_and_labels(js):
     report = js(MODULE, "run")
     labels = [field["label"] for field in report["fields"]]
-    assert any("Email" in label for label in labels)
+    assert "Email" in labels
     assert any("Отправить" in label for label in labels)
     assert any(field["selector"] == "#email" for field in report["fields"])
+    assert all(label.count("email") <= 1 for label in labels)
 
 
 def test_filling_a_field_sets_the_value(js):

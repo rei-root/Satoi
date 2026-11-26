@@ -1,9 +1,9 @@
 task_id: 001-satoi-assistant
 oracle:
   path: tests/oracle/test_satoi_oracle.py
-  command: python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line -x
-  sha256: 5f806fa045ad3555a02403cdb654f51e070af7854483daa82ed23e0340b267e6
-  recorded_at: '2026-11-26T18:44:12+00:00'
+  command: python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line --no-header
+  sha256: b1a97190c08bfc6e0b6da3b4bc801b0132a17dd638be05d039d7d94f9a49e9e8
+  recorded_at: '2026-11-26T19:47:21+00:00'
 red_output: "F\n=================================== FAILURES ===================================\n\
   E   AssertionError: assert ['extension/m...page.js', ...] == []\n      \n      Left\
   \ contains 9 more items, first extra item: 'extension/manifest.json'\n      Use\
@@ -11,13 +11,44 @@ red_output: "F\n=================================== FAILURES ===================
   \ AssertionError: assert ['extension/m...page.js', ...] == []\n===========================\
   \ short test summary info ============================\nFAILED tests/oracle/test_satoi_oracle.py::test_extension_files_exist\
   \ - Assert...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n\
-  1 failed in 0.01s"
+  1 failed in 0.01s\n\n..............FFF                                         \
+  \               [100%]\n=================================== FAILURES ===================================\n\
+  E   AssertionError: assert [] == ['вычеркиваем...Первый пункт']\n      \n      Right\
+  \ contains 2 more items, first extra item: 'вычеркиваем'\n      Use -v to get more\
+  \ diff\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:167:\
+  \ AssertionError: assert [] == ['вычеркиваем...Первый пункт']\nE   AssertionError:\
+  \ ошибка в коде расширения: Error: не дождались: сообщение об ошибке\n        at\
+  \ waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-errors.mjs:44:3)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: сообщение об ошибке\n\
+  E   AssertionError: ошибка в коде расширения: Error: не дождались: второй ответ\n\
+  \        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-actions.mjs:105:3)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: второй ответ\n\
+  =========================== short test summary info ============================\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_answers_are_rendered_as_markdown\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_failure_is_explained_in_human_language\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_agent_actions_are_visible_and_commands_are_not\n\
+  3 failed, 14 passed in 16.45s"
 passability: 'Проходимость доказана в рабочем дереве задачи: после написания расширения
   тот же файл оракула проходит целиком — `python3 -m pytest tests/oracle/test_satoi_oracle.py
   -q --tb=line -x` → `14 passed`, код возврата 0. Красный прогон снят на чистой основной
   ветке в одноразовом воркдереве `/tmp/satoi-oracle-red` (`git worktree add --detach
   /tmp/satoi-oracle-red main`): там расширения нет, и оракул падает на первом же пункте
-  — «расширения нет, файлов 9» — код возврата 1. Воркдерев после проверки удалён.'
+  — «расширения нет, файлов 9» — код возврата 1. Воркдерев после проверки удалён.
+
+
+  Второй круг — правки по итогам приёмки владельца (разметка ответов, понятные ошибки,
+  рабочее автозаполнение, визуализация действий). Оракул расширен тремя проверками
+  и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi-assistant.py
+  -q --tb=line --no-header` → `3 failed, 14 passed`, код возврата 1. Проходимость
+  доказывается после правок тем же прогоном: все 17 проверок проходят.'
 records:
 - id: OR-001
   red_output: "F\n=================================== FAILURES ===================================\n\
@@ -35,3 +66,34 @@ records:
     add --detach /tmp/satoi-oracle-red main`): там расширения нет, и оракул падает
     на первом же пункте — «расширения нет, файлов 9» — код возврата 1. Воркдерев после
     проверки удалён.'
+- id: OR-002
+  red_output: "..............FFF                                                 \
+    \       [100%]\n=================================== FAILURES ===================================\n\
+    E   AssertionError: assert [] == ['вычеркиваем...Первый пункт']\n      \n    \
+    \  Right contains 2 more items, first extra item: 'вычеркиваем'\n      Use -v\
+    \ to get more diff\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:167:\
+    \ AssertionError: assert [] == ['вычеркиваем...Первый пункт']\nE   AssertionError:\
+    \ ошибка в коде расширения: Error: не дождались: сообщение об ошибке\n       \
+    \ at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-errors.mjs:44:3)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: сообщение об\
+    \ ошибке\nE   AssertionError: ошибка в коде расширения: Error: не дождались: второй\
+    \ ответ\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-actions.mjs:105:3)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: второй ответ\n\
+    =========================== short test summary info ============================\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_answers_are_rendered_as_markdown\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_failure_is_explained_in_human_language\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_agent_actions_are_visible_and_commands_are_not\n\
+    3 failed, 14 passed in 16.45s"
+  passability: 'Второй круг — правки по итогам приёмки владельца (разметка ответов,
+    понятные ошибки, рабочее автозаполнение, визуализация действий). Оракул расширен
+    тремя проверками и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi-assistant.py
+    -q --tb=line --no-header` → `3 failed, 14 passed`, код возврата 1. Проходимость
+    доказывается после правок тем же прогоном: все 17 проверок проходят.'

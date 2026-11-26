@@ -12,7 +12,8 @@ def test_answer_arrives_in_pieces(js):
 def test_search_tool_is_offered_and_executed(js):
     report = js(MODULE, "run")
     assert report["toolNames"] == ["web_search"]
-    assert report["statuses"] == ["searching"]
+    assert report["statusKinds"] == ["search"]
+    assert report["statusQueries"] == ["погода"]
     assert any("duckduckgo" in url for url in report["callUrls"])
     assert report["toolResultInSecondBody"] is True
 

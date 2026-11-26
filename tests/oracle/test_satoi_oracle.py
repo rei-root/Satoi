@@ -160,3 +160,35 @@ def test_keys_never_reach_synchronised_storage():
     report = call_js("tests/js/integration/store.mjs", "run")
     assert report["syncKeys"] == []
     assert report["keyInSync"] is False
+
+
+def test_answers_are_rendered_as_markdown():
+    report = call_js("tests/js/e2e/panel-markdown.mjs", "run")
+    assert report["strongs"] == ["вычеркиваем", "Первый пункт"]
+    assert report["orderedItems"] == 2
+    assert report["bulletItems"] == 2
+    assert report["headings"] == 1
+    assert report["codes"] == 1
+    assert report["links"] == 1
+    assert report["rawMarkers"] is False
+
+
+def test_failure_is_explained_in_human_language():
+    report = call_js("tests/js/e2e/panel-errors.mjs", "run")
+    assert report["hasErrorClass"] is True
+    assert report["title"].strip()
+    assert report["detail"].strip()
+    assert report["mentionsStatus"] is False
+    assert report["mentionsHttp"] is False
+    assert report["mentionsRawKey"] is False
+    assert report["sendEnabled"] is True
+
+
+def test_agent_actions_are_visible_and_commands_are_not():
+    report = call_js("tests/js/e2e/panel-actions.mjs", "run")
+    assert report["showsTechnicalBlock"] is False
+    assert any(
+        "погода в городе" in item for item in report["withRegion"]["activities"]
+    )
+    assert report["withRegion"]["filled"] == "user@example.com"
+    assert report["withoutRegion"]["filled"] == ""

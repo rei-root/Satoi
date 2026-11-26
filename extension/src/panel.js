@@ -7,10 +7,12 @@
  */
 
 import { planActions } from "./autofill.js";
-import { parseActions, runConversation } from "./chat.js";
+import { runConversation, splitActions } from "./chat.js";
 import { buildContextPayload, loadImageDataUris } from "./context.js";
+import { explainError } from "./errors.js";
 import { createTranslator, loadMessages, normalizeLocale } from "./locale.js";
 import { createLogo } from "./logos.js";
+import { renderMarkdown } from "./markdown.js";
 import { maskKey, normalizeBinding, validateBinding } from "./models.js";
 import {
   applyFieldActions,
@@ -172,16 +174,54 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
   function messageNode(message) {
     const node = document.createElement("div");
     node.className =
-      message.role === "user" ? "message message-user" : "message";
+      message.role === "user" ? "message message-user" : "message message-assistant";
+    if (message.error) {
+      node.classList.add("message-error");
+    }
     const role = document.createElement("div");
     role.className = "message-role";
     role.textContent =
       message.role === "user" ? state.t("youLabel") : state.t("assistantLabel");
+    node.appendChild(role);
+
     const body = document.createElement("div");
     body.className = "message-body";
-    body.textContent = message.text ?? "";
-    node.append(role, body);
+    if (message.error) {
+      const title = document.createElement("div");
+      title.className = "error-title";
+      title.textContent = message.error.title;
+      const detail = document.createElement("div");
+      detail.className = "error-detail";
+      detail.textContent = message.error.detail;
+      body.append(title, detail);
+    } else if (message.role === "assistant") {
+      body.appendChild(renderMarkdown(document, message.text ?? ""));
+    } else {
+      body.textContent = message.text ?? "";
+    }
+    node.appendChild(body);
+
+    const activities = activitiesNode(message);
+    if (activities) {
+      node.appendChild(activities);
+    }
     return node;
+  }
+
+  /** Список действий ассистента под ответом. */
+  function activitiesNode(message) {
+    if (!message.activities?.length) {
+      return null;
+    }
+    const list = document.createElement("ul");
+    list.className = "activity";
+    for (const item of message.activities) {
+      const entry = document.createElement("li");
+      entry.className = `activity-item activity-${item.kind}`;
+      entry.textContent = item.text;
+      list.appendChild(entry);
+    }
+    return list;
   }
 
   function noticeNode(title, text) {
@@ -224,6 +264,14 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("quick-web-search").checked = state.settings.webSearch;
   }
 
+  /** Строка состояния: чем ассистент занят сейчас. */
+  function setStatus(text) {
+    const status = el("status");
+    if (status) {
+      status.textContent = text ?? "";
+    }
+  }
+
   function renderRegion() {
     const status = el("region-status");
     if (state.region) {
@@ -243,6 +291,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     renderMessages();
     renderSettings();
     renderRegion();
+    setStatus(state.busy ? state.t("statusThinking") : state.t("statusIdle"));
   }
 
   /** Показать один из экранов. */
@@ -301,29 +350,41 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     }
     state.busy = true;
     el("send-button").disabled = true;
+    setStatus(state.t("statusThinking"));
 
     const conversation = currentConversation();
     conversation.messages.push({ role: "user", text: prompt });
     el("composer-input").value = "";
     renderMessages();
 
+    const answer = { role: "assistant", text: "", activities: [] };
+    conversation.messages.push(answer);
+    answer.activities.push({
+      kind: "thinking",
+      text: state.t("activityThinking"),
+    });
+    renderMessages();
+
     let pageContext = { title: "", url: "", text: "", images: [] };
     if (state.settings.sendPage) {
       pageContext = (await runOnPage(collectPageContext)) ?? pageContext;
     }
-    const images = state.settings.sendImages
+    const loaded = state.settings.sendImages
       ? await loadImageDataUris(pageContext.images, fetchImpl)
-      : [];
+      : { images: [], skipped: [] };
+    if (loaded.skipped.length) {
+      answer.activities.push({
+        kind: "image-skipped",
+        text: state.t("activityImageSkipped", { count: loaded.skipped.length }),
+      });
+      renderMessages();
+    }
     const payload = buildContextPayload({
       pageContext,
       sendPage: state.settings.sendPage,
       sendImages: state.settings.sendImages,
-      images,
+      images: loaded.images,
     });
-
-    const answer = { role: "assistant", text: "" };
-    conversation.messages.push(answer);
-    renderMessages();
 
     try {
       await runConversation({
@@ -343,46 +404,137 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         },
         onDelta: (chunk) => {
           answer.text += chunk;
-          const nodes = el("messages").querySelectorAll(".message-body");
-          const last = nodes[nodes.length - 1];
-          if (last) {
-            last.textContent = answer.text;
+          updateLastMessage(answer);
+        },
+        onStatus: (status) => {
+          if (status?.kind === "search") {
+            answer.activities.push({
+              kind: "search",
+              text: state.t("activitySearch", { query: status.query ?? "" }),
+            });
+            renderMessages();
           }
         },
       });
     } catch (error) {
-      answer.text = state.t("statusError", { message: error.message });
+      const explanation = explainError(error);
+      answer.text = "";
+      answer.error = {
+        title: state.t(explanation.titleKey),
+        detail: state.t(explanation.detailKey),
+      };
+      state.busy = false;
+      el("send-button").disabled = false;
+      setStatus(state.t("statusIdle"));
+      renderMessages();
+      await persist();
+      return;
     }
 
-    if (state.settings.autofill) {
-      await applyAssistantActions(conversation);
+    // Технические команды модели пользователю не показываются: они
+    // превращаются в список действий.
+    const split = splitActions(answer.text);
+    answer.text = split.text;
+
+    if (split.actions.length) {
+      await applyAssistantActions(split.actions, answer.activities);
+    }
+
+    if (!answer.text && !answer.activities.some((item) => item.kind !== "thinking")) {
+      const explanation = explainError({ kind: "empty" });
+      answer.error = {
+        title: state.t(explanation.titleKey),
+        detail: state.t(explanation.detailKey),
+      };
     }
 
     state.busy = false;
     el("send-button").disabled = false;
+    setStatus(state.t("statusIdle"));
     renderMessages();
     await persist();
   }
 
-  /** Применить действия ассистента: в пределах региона и только там. */
-  async function applyAssistantActions(conversation) {
-    const last = [...conversation.messages]
-      .reverse()
-      .find((message) => message.role === "assistant");
-    const actions = parseActions(last?.text ?? "");
-    if (!actions.length || !state.region) {
+  /** Обновить последнее сообщение на лету: текст и список действий. */
+  function updateLastMessage(message) {
+    const last = el("messages").lastElementChild;
+    if (!last) {
+      return;
+    }
+    const body = last.querySelector(".message-body");
+    if (body) {
+      body.textContent = "";
+      body.appendChild(renderMarkdown(document, message.text));
+    }
+    last.querySelector(".activity")?.remove();
+    const activities = activitiesNode(message);
+    if (activities) {
+      last.appendChild(activities);
+    }
+  }
+
+  /**
+   * Применить действия ассистента и рассказать пользователю, что вышло.
+   * Молчать нельзя: ассистент обещает в ответе, что напишет в поле, — и
+   * пользователь должен видеть, выполнено это или нет.
+   */
+  async function applyAssistantActions(actions, activities) {
+    if (!state.settings.autofill) {
+      activities.push({
+        kind: "autofill-off",
+        text: state.t("activityAutofillOff"),
+      });
+      return;
+    }
+    if (!state.region) {
+      activities.push({
+        kind: "no-region",
+        text: state.t("activityNoRegion"),
+      });
       return;
     }
     const fields = (await runOnPage(collectFields)) ?? [];
     const plan = planActions({ actions, fields, region: state.region });
+    for (const item of plan.apply) {
+      activities.push({
+        kind: item.type === "click" ? "click" : "fill",
+        text: state.t(
+          item.type === "click" ? "activityClick" : "activityFill",
+          { field: item.fieldLabel || item.selector },
+        ),
+      });
+    }
+    for (const item of plan.rejected) {
+      const field = String(item.action?.target ?? "");
+      if (item.reason === "no_region") {
+        activities.push({ kind: "no-region", text: state.t("activityNoRegion") });
+      } else if (item.reason === "outside_region") {
+        activities.push({
+          kind: "skipped",
+          text: state.t("activitySkippedRegion", { field }),
+        });
+      } else {
+        activities.push({
+          kind: "not-found",
+          text: state.t("activityNotFound", { field }),
+        });
+      }
+    }
     if (!plan.apply.length) {
       return;
     }
     const result = await runOnPage(applyFieldActions, [plan.apply]);
-    if (result?.rejected?.length) {
-      conversation.messages.push({
-        role: "assistant",
-        text: state.t("regionRejected"),
+    const done = result?.applied ?? [];
+    for (const item of plan.apply) {
+      if (!done.some((entry) => entry.selector === item.selector)) {
+        continue;
+      }
+      activities.push({
+        kind: item.type === "click" ? "clicked" : "filled",
+        text: state.t(
+          item.type === "click" ? "activityClicked" : "activityFilled",
+          { field: item.fieldLabel || item.selector },
+        ),
       });
     }
   }

@@ -1,0 +1,36 @@
+- id: IT-101
+  layer: integration
+  covers:
+  - ASSUMED-1
+  file: tests/integration/test_markdown_render.py
+  fn: test_markdown_becomes_elements
+- id: IT-102
+  layer: integration
+  covers:
+  - ASSUMED-1
+  file: tests/integration/test_markdown_render.py
+  fn: test_links_are_safe_and_open_in_a_new_tab
+- id: IT-103
+  layer: integration
+  covers:
+  - ASSUMED-1
+  file: tests/integration/test_markdown_render.py
+  fn: test_no_raw_markup_leaks_into_the_page
+- id: IT-104
+  layer: integration
+  covers:
+  - ASSUMED-3
+  file: tests/integration/test_image_context.py
+  fn: test_only_available_images_are_sent
+- id: IT-105
+  layer: integration
+  covers:
+  - ASSUMED-3
+  file: tests/integration/test_image_context.py
+  fn: test_skipped_images_are_reported_with_a_reason
+- id: IT-106
+  layer: integration
+  covers:
+  - ASSUMED-3
+  file: tests/integration/test_image_context.py
+  fn: test_the_number_of_images_is_limited

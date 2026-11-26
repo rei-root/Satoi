@@ -172,26 +172,31 @@ export function collectFields(doc = globalThis.document) {
 
   function labels(element) {
     const parts = [];
+    // Подписи одного поля часто повторяются («email» в name и в id) —
+    // повтор в названии поля виден пользователю и мешает узнать поле.
+    const push = (value) => {
+      const text = String(value ?? "").trim();
+      if (!text) {
+        return;
+      }
+      const key = text.toLowerCase();
+      if (parts.some((item) => item.toLowerCase() === key)) {
+        return;
+      }
+      parts.push(text);
+    };
     const attribute = (name) => element.getAttribute?.(name) || "";
-    if (attribute("aria-label")) {
-      parts.push(attribute("aria-label"));
-    }
-    if (attribute("placeholder")) {
-      parts.push(attribute("placeholder"));
-    }
-    if (attribute("name")) {
-      parts.push(attribute("name"));
-    }
-    if (attribute("id")) {
-      parts.push(attribute("id"));
-    }
+    push(attribute("aria-label"));
     const labelList = element.labels;
     if (labelList) {
       for (const label of labelList) {
-        parts.push(label.textContent || "");
+        push(label.textContent || "");
       }
     }
-    parts.push(element.textContent || "");
+    push(attribute("placeholder"));
+    push(attribute("name"));
+    push(attribute("id"));
+    push(element.textContent || "");
     return parts.join(" ").replace(/\s+/g, " ").trim();
   }
 

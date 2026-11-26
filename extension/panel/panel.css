@@ -137,6 +137,15 @@ textarea {
   border-bottom: 1px solid var(--border);
 }
 
+.status {
+  font-size: 11px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
 .model-label {
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -278,6 +287,141 @@ textarea {
 .message-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Ответ ассистента приходит разметкой: переносы строк задаёт сама разметка,
+   поэтому лишние переносы из исходного текста сохранять не нужно. */
+.message-assistant .message-body {
+  white-space: normal;
+}
+
+.message-error {
+  border-color: var(--danger);
+}
+
+.error-title {
+  font-weight: 600;
+  color: var(--danger);
+  margin-bottom: 2px;
+}
+
+.error-detail {
+  color: var(--fg);
+}
+
+.activity {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.activity-item {
+  font-size: 11px;
+  color: var(--fg-muted);
+  padding-left: 14px;
+  position: relative;
+}
+
+.activity-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+}
+
+.activity-search::before {
+  content: "⌕";
+}
+
+.activity-filled::before,
+.activity-clicked::before {
+  content: "✓";
+  color: var(--accent);
+}
+
+.activity-skipped::before,
+.activity-not-found::before,
+.activity-no-region::before,
+.activity-autofill-off::before {
+  content: "!";
+  color: var(--danger);
+}
+
+/* Разметка внутри ответа. */
+.message-body > :first-child {
+  margin-top: 0;
+}
+
+.message-body > :last-child {
+  margin-bottom: 0;
+}
+
+.message-body p {
+  margin: 0 0 8px;
+}
+
+.message-body h1,
+.message-body h2,
+.message-body h3,
+.message-body h4,
+.message-body h5,
+.message-body h6 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.message-body ul,
+.message-body ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.message-body li {
+  margin: 2px 0;
+}
+
+.message-body pre {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.message-body code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.message-body pre code {
+  padding: 0;
+  background: none;
+}
+
+.message-body blockquote {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  color: var(--fg-muted);
+}
+
+.message-body a {
+  color: var(--accent);
+}
+
+.message-body hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
 }
 
 .notice {

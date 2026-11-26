@@ -6,6 +6,7 @@
  * своему виду уже адаптер — здесь протокола нет.
  */
 
+import { ChatError } from "./errors.js";
 import { getAdapter, buildWebSearchTools, supportsNativeWebSearch } from "./providers/index.js";
 import { parseSseStream } from "./sse.js";
 import { formatResults, searchWeb } from "./search.js";
@@ -124,6 +125,33 @@ export function parseActions(text) {
 }
 
 /**
+ * Разделить ответ на видимый текст и действия.
+ *
+ * Блок с командами — техническая часть ответа, пользователю её показывать
+ * не надо: она превращается в список действий. Остальной текст — то, что
+ * человек видит в переписке.
+ */
+export function splitActions(text) {
+  const source = String(text ?? "");
+  const pattern = /```(?:json)?\s*([\s\S]*?)```/g;
+  const actions = [];
+  let visible = "";
+  let last = 0;
+  let match = pattern.exec(source);
+  while (match !== null) {
+    const parsed = parseJsonSafe(match[1], null);
+    if (parsed && Array.isArray(parsed.actions)) {
+      actions.push(...parsed.actions);
+      visible += source.slice(last, match.index);
+      last = match.index + match[0].length;
+    }
+    match = pattern.exec(source);
+  }
+  visible += source.slice(last);
+  return { text: visible.trim(), actions };
+}
+
+/**
  * Провести диалог с моделью.
  *
  * Ответ приходит по кускам — `onDelta` вызывается по мере поступления.
@@ -160,10 +188,19 @@ export async function runConversation({
 
   for (let round = 0; round <= maxToolRounds; round += 1) {
     const request = adapter.buildChatRequest({ model, messages, tools, stream: true });
-    const response = await fetchImpl(request.url, request.init);
+    let response;
+    try {
+      response = await fetchImpl(request.url, request.init);
+    } catch (error) {
+      throw new ChatError(
+        `не удалось обратиться к модели: ${error?.message ?? error}`,
+        { kind: "network" },
+      );
+    }
     if (!response || !response.ok) {
-      throw new Error(
+      throw new ChatError(
         `модель ответила ошибкой: HTTP ${response ? response.status : "?"}`,
+        { status: response?.status ?? 0, kind: "http" },
       );
     }
     const calls = new Map();
@@ -188,7 +225,7 @@ export async function runConversation({
     const toolMessages = [];
     for (const call of toolCalls) {
       const query = parseSearchQuery(call.arguments);
-      onStatus("searching");
+      onStatus({ kind: "search", query });
       const found = await searchWeb(query, { ...search, fetchImpl });
       toolMessages.push({
         role: "tool",

@@ -143,10 +143,6 @@
     "message": "Регион выбран: центр {{x}}, {{y}}, радиус {{radius}} пикс.",
     "description": "Status of the selected region."
   },
-  "regionRejected": {
-    "message": "Пропущено: вне выбранного региона.",
-    "description": "Status of a rejected fill action."
-  },
   "summarizeButton": {
     "message": "Сделать выжимку страницы",
     "description": "Shortcut that asks for a page summary."
@@ -170,10 +166,6 @@
   "statusSearching": {
     "message": "Ищу в интернете...",
     "description": "Status line while the web search tool runs."
-  },
-  "statusError": {
-    "message": "Запрос не удался: {{message}}",
-    "description": "Status line when a request failed."
   },
   "settingsTitle": {
     "message": "Настройки",
@@ -262,5 +254,89 @@
   "summarizePrompt": {
     "message": "Сделай краткую выжимку этой страницы.",
     "description": "Question sent by the summarize shortcut."
+  },
+  "activityThinking": {
+    "message": "Думаю...",
+    "description": "Action shown while the assistant works."
+  },
+  "activitySearch": {
+    "message": "Ищу в интернете: {{query}}",
+    "description": "Action shown while the assistant searches."
+  },
+  "activityFill": {
+    "message": "Заполняю поле «{{field}}»",
+    "description": "Action shown while the assistant fills a field."
+  },
+  "activityClick": {
+    "message": "Нажимаю «{{field}}»",
+    "description": "Action shown while the assistant clicks."
+  },
+  "activityFilled": {
+    "message": "Заполнил поле «{{field}}»",
+    "description": "Action shown after the assistant fills a field."
+  },
+  "activityClicked": {
+    "message": "Нажал «{{field}}»",
+    "description": "Action shown after the assistant clicks."
+  },
+  "activitySkippedRegion": {
+    "message": "Поле «{{field}}» вне выбранного региона — не тронул",
+    "description": "Action shown when a field is outside the region."
+  },
+  "activityNotFound": {
+    "message": "Не нашёл на странице поле «{{field}}»",
+    "description": "Action shown when a field is not found."
+  },
+  "activityNoRegion": {
+    "message": "Регион не выбран — поля не трогал",
+    "description": "Action shown when no region is selected."
+  },
+  "activityAutofillOff": {
+    "message": "Заполнение полей выключено в настройках",
+    "description": "Action shown when filling fields is not allowed."
+  },
+  "activityImageSkipped": {
+    "message": "Не удалось загрузить картинки ({{count}}) — отвечаю без них",
+    "description": "Action shown when page images could not be loaded."
+  },
+  "errorStopped": {
+    "message": "Ассистент остановился",
+    "description": "Title of the message about a failed request."
+  },
+  "errorKeyRejected": {
+    "message": "Ключ API не принят. Проверьте ключ и его права в настройках модели.",
+    "description": "Explanation of a rejected API key."
+  },
+  "errorKeyNotFound": {
+    "message": "Адрес не найден. Проверьте base URL и идентификатор модели.",
+    "description": "Explanation of an unknown address."
+  },
+  "errorKeyRateLimit": {
+    "message": "Слишком много запросов. Сервис временно ограничивает частоту вопросов — попробуйте через минуту.",
+    "description": "Explanation of a rate limit."
+  },
+  "errorKeyProvider": {
+    "message": "Сервис модели ответил ошибкой. Проблема на стороне провайдера — попробуйте позже.",
+    "description": "Explanation of a provider failure."
+  },
+  "errorKeyNetwork": {
+    "message": "Нет связи с сервисом модели. Проверьте адрес API и подключение к сети.",
+    "description": "Explanation of a network failure."
+  },
+  "errorKeyPayload": {
+    "message": "Запрос получился слишком большим. Отключите передачу изображений или отправляйте их меньше.",
+    "description": "Explanation of an oversized request."
+  },
+  "errorKeyUnsupported": {
+    "message": "Модель не работает с изображениями. Отключите передачу изображений и повторите.",
+    "description": "Explanation of images the model cannot use."
+  },
+  "errorKeyEmpty": {
+    "message": "Модель вернула пустой ответ. Попробуйте спросить иначе.",
+    "description": "Explanation of an empty answer."
+  },
+  "errorKeyGeneric": {
+    "message": "Запрос не завершился. Попробуйте ещё раз.",
+    "description": "Explanation of an unknown failure."
   }
 }

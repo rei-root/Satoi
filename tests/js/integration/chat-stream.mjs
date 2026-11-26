@@ -59,6 +59,8 @@ export async function run() {
     text,
     deltas,
     statuses,
+    statusKinds: statuses.map((status) => status?.kind ?? status),
+    statusQueries: statuses.map((status) => status?.query ?? ""),
     callUrls: calls.map((call) => call.url),
     firstBody,
     secondBody,
