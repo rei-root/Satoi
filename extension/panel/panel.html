@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Satoi</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="app-header">
+        <h1 id="app-title" class="app-title"></h1>
+        <div class="app-header-actions">
+          <button
+            id="settings-button"
+            class="icon-button"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <path
+                d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm8.5 3.6c0-.5-.05-1-.14-1.47l2.02-1.53-1.9-3.3-2.38.96a7.6 7.6 0 0 0-2.55-1.48L15.2 2.5h-3.8l-.36 2.68a7.6 7.6 0 0 0-2.54 1.48l-2.39-.96-1.9 3.3 2.03 1.53a8.3 8.3 0 0 0 0 2.94l-2.03 1.53 1.9 3.3 2.39-.96a7.6 7.6 0 0 0 2.54 1.48l.36 2.68h3.8l.36-2.68a7.6 7.6 0 0 0 2.55-1.48l2.38.96 1.9-3.3-2.02-1.53c.09-.48.14-.97.14-1.47Z"
+              />
+            </svg>
+          </button>
+          <button
+            id="close-button"
+            class="icon-button"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <path
+                d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="view-chat" class="view view-chat">
+        <div class="model-bar">
+          <span id="model-label" class="model-label"></span>
+          <div id="model-picker" class="model-picker">
+            <button
+              id="model-select"
+              class="model-select"
+              type="button"
+              role="combobox"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="model-menu"
+            >
+              <span id="model-select-logo" class="model-select-logo"></span>
+              <span id="model-select-name" class="model-select-name"></span>
+              <svg class="model-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
+                <path d="M7 10l5 5 5-5H7Z" />
+              </svg>
+            </button>
+            <ul id="model-menu" class="model-menu" role="listbox" hidden></ul>
+          </div>
+          <button id="add-model-button" class="text-button" type="button"></button>
+          <button
+            id="remove-model-button"
+            class="icon-button"
+            type="button"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
+              <path d="M9 3.5h6l.8 1.5H18V7H6V5h2.2L9 3.5Zm-2 4.5h10l-.8 12.2a1.6 1.6 0 0 1-1.6 1.5H9.4a1.6 1.6 0 0 1-1.6-1.5L7 8Z" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+        <div class="composer-bar">
+          <button id="select-region-button" class="text-button" type="button"></button>
+          <button id="clear-region-button" class="text-button" type="button"></button>
+          <span id="region-status" class="region-status"></span>
+          <button id="summarize-button" class="text-button push-right" type="button"></button>
+        </div>
+
+        <div class="composer">
+          <textarea
+            id="composer-input"
+            class="composer-input"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="composer-actions">
+          <button id="new-chat-button" class="text-button" type="button"></button>
+          <button id="save-chat-button" class="text-button" type="button"></button>
+          <label class="toggle">
+            <input type="checkbox" id="quick-images" />
+            <span id="quick-images-label"></span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="quick-web-search" />
+            <span id="quick-web-search-label"></span>
+          </label>
+          <button id="send-button" class="primary-button" type="button"></button>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view view-settings" hidden>
+        <header class="view-header">
+          <h2 id="settings-title" class="view-title"></h2>
+          <button id="settings-back-button" class="icon-button" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+              <path d="M15.5 4 7 12l8.5 8 1.5-1.6L10.1 12 17 5.6 15.5 4Z" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="settings-list">
+          <div class="setting">
+            <label class="setting-toggle">
+              <input type="checkbox" id="setting-send-page" />
+              <span id="setting-send-page-label"></span>
+            </label>
+            <p id="setting-send-page-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting">
+            <label class="setting-toggle">
+              <input type="checkbox" id="setting-send-images" />
+              <span id="setting-send-images-label"></span>
+            </label>
+            <p id="setting-send-images-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting">
+            <label class="setting-toggle">
+              <input type="checkbox" id="setting-web-search" />
+              <span id="setting-web-search-label"></span>
+            </label>
+            <p id="setting-web-search-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting">
+            <label class="setting-toggle">
+              <input type="checkbox" id="setting-autofill" />
+              <span id="setting-autofill-label"></span>
+            </label>
+            <p id="setting-autofill-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting setting-field">
+            <label for="setting-region-radius">
+              <span id="setting-region-radius-label"></span>
+            </label>
+            <input
+              type="number"
+              id="setting-region-radius"
+              min="50"
+              max="2000"
+              step="50"
+              inputmode="numeric"
+            />
+          </div>
+
+          <div class="setting setting-field">
+            <label for="setting-language">
+              <span id="setting-language-label"></span>
+            </label>
+            <select id="setting-language">
+              <option value="en"></option>
+              <option value="ru"></option>
+            </select>
+          </div>
+
+          <div class="setting setting-field">
+            <label for="setting-theme">
+              <span id="setting-theme-label"></span>
+            </label>
+            <select id="setting-theme">
+              <option value="auto"></option>
+              <option value="light"></option>
+              <option value="dark"></option>
+            </select>
+          </div>
+
+          <div class="setting setting-field">
+            <label for="setting-search-endpoint">
+              <span id="setting-search-endpoint-label"></span>
+            </label>
+            <input
+              type="url"
+              id="setting-search-endpoint"
+              autocomplete="off"
+            />
+            <p id="setting-search-endpoint-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting setting-field">
+            <label for="setting-search-key">
+              <span id="setting-search-key-label"></span>
+            </label>
+            <input
+              type="password"
+              id="setting-search-key"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="view-model-form" class="view view-model-form" hidden>
+        <header class="view-header">
+          <h2 id="model-form-title" class="view-title"></h2>
+        </header>
+
+        <div class="settings-list">
+          <div class="setting setting-field">
+            <label for="field-name"><span id="field-name-label"></span></label>
+            <input type="text" id="field-name" autocomplete="off" />
+          </div>
+
+          <div class="setting setting-field">
+            <label for="field-provider"><span id="field-provider-label"></span></label>
+            <select id="field-provider">
+              <option value="openai"></option>
+              <option value="anthropic"></option>
+            </select>
+          </div>
+
+          <div class="setting setting-field">
+            <label for="field-base-url"><span id="field-base-url-label"></span></label>
+            <input type="url" id="field-base-url" autocomplete="off" />
+          </div>
+
+          <div class="setting setting-field">
+            <label for="field-model-id"><span id="field-model-id-label"></span></label>
+            <input type="text" id="field-model-id" autocomplete="off" />
+          </div>
+
+          <div class="setting setting-field">
+            <label for="field-api-key"><span id="field-api-key-label"></span></label>
+            <input type="password" id="field-api-key" autocomplete="off" />
+          </div>
+
+          <p id="model-form-error" class="form-error" role="alert"></p>
+
+          <div class="form-actions">
+            <button id="model-form-cancel" class="text-button" type="button"></button>
+            <button id="model-form-save" class="primary-button" type="button"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>

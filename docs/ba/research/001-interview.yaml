@@ -1,0 +1,239 @@
+# Изучение платформы для задачи 001-satoi-assistant.
+# Фаза «интервью»: что Firefox WebExtensions умеет сегодня и что из этого нужно продукту.
+#
+# Источники — официальная документация MDN (актуальные страницы, сняты 2026-11-26),
+# плюс установленный в системе Firefox 160.0.1 как проверка версии.
+
+- id: SRC-1
+  phase: интервью
+  kind: api
+  title: "MDN — manifest.json: sidebar_action (боковая панель Firefox)"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/sidebar_action
+  version: "Firefox 160 / MDN, страница изменена 2026-08-27"
+  currency_evidence: "MDN отмечает правку страницы 27.08.2026; в системе Firefox 160.0.1 — sidebar_action в MV3 поддерживается, ключ browser_style с 118 не поддерживается"
+  topics:
+    - "default_panel — обязательный путь к HTML панели"
+    - "default_icon / default_title — иконка и заголовок в UI браузера"
+    - "open_at_install — открывать ли панель при установке"
+    - "browser_style в MV3 не поддерживается"
+  findings: >-
+    Панель расширения — обычная HTML-страница расширения со скриптами и стилями,
+    к которой у страницы есть доступ ко всем WebExtension API. Значит чат живёт
+    в обычном DOM: тот же код, что и обычная страница, плюс browser.*.
+    browser_style в MV3 не поддерживается с 118 — стилизацию панели делаем
+    сами, без reliance на стили браузера. Иконка панели (default_icon) —
+    отдельная от иконки расширения.
+  deprecated_apis:
+    - "browser_style"
+  applies_to: []
+
+- id: SRC-2
+  phase: интервью
+  kind: api
+  title: "MDN — WebExtensions API storage (storage.local)"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage
+  version: "Firefox 160 / MDN, страница изменена 2025-07-17"
+  currency_evidence: "MDN отмечает правку страницы 17.07.2025; актуально для Firefox 160, проверено наличие API в установленном Firefox 160.0.1"
+  topics:
+    - "storage.local — данные только на этой машине"
+    - "storage.sync — синхронизация между устройствами"
+    - "storage.onChanged — подписка на изменения"
+    - "storage не зашифрован"
+  findings: >-
+    Хранилище расширения асинхронное и JSON-ифицируемое. storage.local не
+    синхронизируется между устройствами — ровно то, что нужно для API-ключей.
+    storage.sync для ключей использовать нельзя. Документация прямо предупреждает:
+    хранилище не зашифровано — поэтому ключи не должны попадать в экспорт и логи.
+    onChanged позволяет панели реагировать на изменение настроек без перезагрузки.
+  deprecated_apis: []
+  applies_to: []
+
+- id: SRC-3
+  phase: интервью
+  kind: api
+  title: "MDN — Internationalization: _locales, messages.json, default_locale"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Internationalization
+  version: "Firefox 160 / MDN, страница изменена 2026-08-27"
+  currency_evidence: "MDN отмечает правку страницы 27.08.2026; схема _locales/<lang>/messages.json и default_locale актуальны для Firefox 160"
+  topics:
+    - "_locales/<lang>/messages.json — наборы строк по языкам"
+    - "default_locale в manifest.json — язык по умолчанию"
+    - "__MSG_name__ — подстановка строк в manifest.json"
+    - "порядок выбора локали: язык браузера → default_locale"
+    - "browser.i18n.getMessage / getUILanguage"
+  findings: >-
+    Метаданные расширения (имя, описание) локализуются через __MSG_*__ в
+    manifest.json, а browser.i18n.getMessage отдаёт строку по языку БРАУЗЕРА.
+    Переключаемый в настройках язык панели этим API не покрыть: язык браузера
+    расширение не меняет. Значит панель читает собственные файлы _locales
+    (extension/src/locale.js грузит JSON сам), а browser.i18n остаётся для
+    метаданных манифеста. default_locale = "en" — английский по умолчанию,
+    как и просил владелец.
+  deprecated_apis: []
+  applies_to: []
+
+- id: SRC-4
+  phase: интервью
+  kind: api
+  title: "MDN — WebExtensions API scripting (executeScript) для Manifest V3"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/scripting
+  version: "Firefox 160 / MDN, страница изменена 2026-10-08"
+  currency_evidence: "MDN отмечает правку страницы 08.10.2026; в Firefox 160 API scripting поддерживает и MV2, и MV3"
+  topics:
+    - "scripting.executeScript — разовая инъекция функции в страницу"
+    - "требование permission scripting и host permission для целевой вкладки"
+    - "activeTab — временный доступ к вкладке по действию пользователя"
+  findings: >-
+    Сбор текста страницы и работа с её DOM делаются через executeScript в
+    content script. Для доступа к DOM произвольной страницы нужен host
+    permission: либо постоянный host_permissions, либо optional_host_permissions
+    с запросом по действию пользователя. Контент-скрипт, объявленный
+    в manifest, работает без executeScript — он тоже выполняется в контексте
+    страницы и видит её DOM. Для продукта «читать страницу целиком» нужен
+    постоянный доступ к хостам: страница читается по требованию пользователя
+    в момент отправки вопроса, а не постоянно.
+  deprecated_apis: []
+  applies_to: []
+
+- id: SRC-5
+  phase: интервью
+  kind: api
+  title: "MDN — manifest.json: permissions и host_permissions в Manifest V3"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions
+  version: "Firefox 160 / MDN, страницы изменены 08.10.2026 и 21.04.2026"
+  currency_evidence: "MDN отмечает правку страницы permissions 08.10.2026 и host_permissions 21.04.2026; с Firefox 127 host_permissions показываются в окне установки"
+  topics:
+    - "host_permissions — доступ к хостам при установке (MV3)"
+    - "optional_host_permissions — запрос доступа во время работы"
+    - "permissions: storage, scripting, activeTab"
+    - "host permission даёт fetch без CORS-ограничений и чтение tab.url"
+  findings: >-
+    Продукт ходит по сети по адресам, которые задаёт пользователь (base URL
+    модели и адрес сервиса поиска), поэтому нужен сетевой доступ к этим хостам.
+    host_permissions с <all_urls> — единственный способ покрыть произвольный
+    base URL, введённый пользователем, без дополнительных разрешений на каждый
+    новый адрес. Тот же доступ нужен, чтобы прочитать текущую страницу.
+    С Firefox 127 такие разрешения показываются в окне установки — доступ виден
+    пользователю, а не спрятан.
+  deprecated_apis: []
+  applies_to: []
+
+- id: SRC-6
+  phase: интервью
+  kind: api
+  title: "MDN — WebExtensions API tabs: активная вкладка и обмен сообщениями"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs
+  version: "Firefox 160 / MDN, страница изменена 2026-10-08"
+  currency_evidence: "MDN отмечает правку страницы 08.10.2026; с Firefox 86 tab.url доступен по host permissions без отдельного permission tabs"
+  topics:
+    - "tabs.query({active:true, currentWindow:true}) — текущая вкладка"
+    - "tabs.sendMessage — сообщения в content script вкладки"
+    - "tabs.captureVisibleTab — снимок видимой части"
+  findings: >-
+    Панель узнаёт текущую вкладку через tabs.query и общается с её content
+    script через tabs.sendMessage. Снимок вкладки (captureVisibleTab) продукту
+    не нужен: контекстом является содержание страницы (текст и изображения),
+    а не картинка экрана — решение владельца не запрашивало скриншоты.
+  deprecated_apis:
+    - "tabs.executeScript"
+    - "tabs.captureVisibleTab"
+  applies_to: []
+
+- id: SRC-7
+  phase: интервью
+  kind: capabilities
+  title: "Возможности платформы Firefox WebExtensions и решения по каждой"
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json
+  version: "Firefox 160 / MDN, страница изменена 2026-08-27"
+  currency_evidence: "manifest.json в Firefox 160: sidebar_action и scripting в MV3 документированы и поддерживаются; сведения сверены со страницами SRC-1, SRC-4, SRC-5, SRC-6"
+  topics:
+    - "боковая панель браузера"
+    - "хранилище расширения"
+    - "локализация"
+    - "тема браузера"
+    - "внедрение скриптов и чтение DOM страницы"
+    - "выбор региона и автозаполнение"
+    - "адаптеры API моделей"
+    - "веб-поиск"
+    - "собственная поисковая система"
+    - "скриншот вкладки"
+    - "контекстное меню"
+    - "голосовой ввод"
+    - "синхронизация настроек"
+  findings: >-
+    Перечислены найденные возможности платформы; по каждой принято решение
+    (нужно / не_нужно / отложено) с причиной. Решения «нужно» связаны с
+    требованиями интервью через поле capabilities.
+  deprecated_apis: []
+  applies_to:
+    - package: pytest
+      version: "9.1"
+  capabilities:
+    - id: C-1
+      name: "Боковая панель Firefox (sidebar_action) как место чата"
+      decision: "нужно"
+      rationale: "владелец прямо показал скрин: чат живёт в панели слева, кнопка в левой панели браузера"
+    - id: C-2
+      name: "Локальное хранилище storage.local для ключей и настроек"
+      decision: "нужно"
+      rationale: "ключи не должны синхронизироваться между устройствами; storage.local для этого и нужен"
+    - id: C-3
+      name: "Файлы локализации _locales и подстановки __MSG_*__ в манифесте"
+      decision: "нужно"
+      rationale: "два языка: английский по умолчанию и русский; метаданные расширения тоже должны быть локализованы"
+    - id: C-4
+      name: "Тема браузера через prefers-color-scheme с ручным переопределением"
+      decision: "нужно"
+      rationale: "владелец: тема берётся из браузера, но в настройках выставляется вручную"
+    - id: C-5
+      name: "Внедрение скриптов (scripting) и host permissions"
+      decision: "нужно"
+      rationale: "чтение страницы целиком и автозаполнение требуют доступа к DOM страницы"
+    - id: C-6
+      name: "Content script: сбор текста и изображений текущей страницы"
+      decision: "нужно"
+      rationale: "передавать агенту всю страницу, а не только видимую часть"
+    - id: C-7
+      name: "Content script: режим выбора региона и применение действий заполнения"
+      decision: "нужно"
+      rationale: "агент может нажимать и заполнять поля только в заданном пользователем радиусе"
+    - id: C-8
+      name: "Адаптеры API провайдеров (OpenAI-совместимый и Anthropic Messages)"
+      decision: "нужно"
+      rationale: "владелец задаёт API, base URL и всё остальное сам — значит поддерживаем оба распространённых протокола"
+    - id: C-9
+      name: "Инструмент веб-поиска расширения через внешний сервис поиска"
+      decision: "нужно"
+      rationale: "при включённой настройке агент сам ищет информацию в интернете"
+    - id: C-10
+      name: "Нативный веб-поиск провайдера (инструмент web_search у Anthropic)"
+      decision: "нужно"
+      rationale: "у части провайдеров поиск встроен в API — используем его, когда он есть"
+    - id: C-11
+      name: "Загрузка собственных файлов локализации из расширения (runtime.getURL + fetch)"
+      decision: "нужно"
+      rationale: "язык переключается в настройках, а browser.i18n отдаёт язык браузера, а не выбранный пользователем"
+    - id: C-12
+      name: "Синхронизация настроек между устройствами (storage.sync)"
+      decision: "не_нужно"
+      rationale: "владелец не просил; ключи в sync попадать не должны — риск выше пользы для первой версии"
+    - id: C-13
+      name: "Окраска интерфейса браузера средствами browser.theme"
+      decision: "не_нужно"
+      rationale: "владелец просил тему панели расширения, а не перекраску самого браузера"
+    - id: C-14
+      name: "Снимок вкладки как контекст (tabs.captureVisibleTab)"
+      decision: "не_нужно"
+      rationale: "контекст — это содержание страницы; растровый снимок видимой части не нужен"
+    - id: C-15
+      name: "Пункт в контекстном меню страницы (contextMenus)"
+      decision: "не_нужно"
+      rationale: "владелец описал единственную точку входа — кнопку в панели браузера"
+    - id: C-16
+      name: "Голосовой ввод (Web Speech API)"
+      decision: "не_нужно"
+      rationale: "в задании голос не упомянут; первая версия — текстовый ввод"
+    - id: C-17
+      name: "Собственная поисковая система: индекс и краулер"
+      decision: "не_нужно"
+      rationale: "владелец просил поиск в интернете через провайдера/сервис, а не построение собственного индекса"

@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Замок задачи орка — рабочий файл, в историю не попадает.
+tasks/**/*.lock

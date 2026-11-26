@@ -1,0 +1,13 @@
+{
+  "name": "satoi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI assistant sidebar for Firefox",
+  "scripts": {
+    "test": "node --test tests/js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

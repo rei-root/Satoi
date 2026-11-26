@@ -1,0 +1,13 @@
+[project]
+name = "satoi"
+version = "0.1.0"
+description = "AI assistant sidebar for Firefox"
+requires-python = ">=3.11"
+dependencies = [
+  "pytest>=9.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-p no:cacheprovider"

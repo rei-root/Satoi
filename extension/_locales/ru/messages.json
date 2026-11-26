@@ -1,0 +1,266 @@
+{
+  "extensionName": {
+    "message": "Satoi",
+    "description": "Name of the extension."
+  },
+  "extensionDescription": {
+    "message": "ИИ-ассистент в боковой панели браузера: спросите модель о странице, которую читаете.",
+    "description": "Description of the extension."
+  },
+  "sidebarTitle": {
+    "message": "Satoi — ИИ-ассистент",
+    "description": "Title shown in the browser sidebar list."
+  },
+  "appTitle": {
+    "message": "Satoi",
+    "description": "Heading of the panel."
+  },
+  "settingsButton": {
+    "message": "Настройки",
+    "description": "Button that opens the settings screen."
+  },
+  "closePanelButton": {
+    "message": "Закрыть",
+    "description": "Button that closes the panel."
+  },
+  "modelLabel": {
+    "message": "МОДЕЛЬ",
+    "description": "Label of the model picker."
+  },
+  "modelPlaceholder": {
+    "message": "Моделей пока нет",
+    "description": "Model picker entry when nothing is bound."
+  },
+  "addModelButton": {
+    "message": "Добавить модель",
+    "description": "Button that opens the model binding form."
+  },
+  "removeModelButton": {
+    "message": "Удалить",
+    "description": "Button that removes a bound model."
+  },
+  "modelFormTitle": {
+    "message": "Привязка модели",
+    "description": "Title of the model binding form."
+  },
+  "fieldName": {
+    "message": "Название",
+    "description": "Model binding form field."
+  },
+  "fieldProvider": {
+    "message": "Протокол API",
+    "description": "Model binding form field."
+  },
+  "fieldBaseUrl": {
+    "message": "Base URL",
+    "description": "Model binding form field."
+  },
+  "fieldModelId": {
+    "message": "Идентификатор модели",
+    "description": "Model binding form field."
+  },
+  "fieldApiKey": {
+    "message": "Ключ API",
+    "description": "Model binding form field."
+  },
+  "providerOpenAi": {
+    "message": "OpenAI-совместимый",
+    "description": "Provider option."
+  },
+  "providerAnthropic": {
+    "message": "Anthropic Messages",
+    "description": "Provider option."
+  },
+  "saveButton": {
+    "message": "Сохранить",
+    "description": "Generic save button."
+  },
+  "cancelButton": {
+    "message": "Отмена",
+    "description": "Generic cancel button."
+  },
+  "errName": {
+    "message": "Введите название.",
+    "description": "Validation message."
+  },
+  "errBaseUrl": {
+    "message": "Введите base URL, например https://api.anthropic.com",
+    "description": "Validation message."
+  },
+  "errModelId": {
+    "message": "Введите идентификатор модели.",
+    "description": "Validation message."
+  },
+  "errApiKey": {
+    "message": "Введите ключ API.",
+    "description": "Validation message."
+  },
+  "welcomeTitle": {
+    "message": "Добро пожаловать в Satoi.",
+    "description": "Empty-chat greeting."
+  },
+  "welcomeBody": {
+    "message": "Привяжите модель, чтобы начать. Satoi обращается только к адресам, которые вы ввели сами.",
+    "description": "Empty-chat explanation."
+  },
+  "noModelTitle": {
+    "message": "Модель не привязана.",
+    "description": "Shown when a message is sent without a model."
+  },
+  "noModelBody": {
+    "message": "Сначала добавьте модель с вашим ключом API и base URL.",
+    "description": "Shown when a message is sent without a model."
+  },
+  "composerPlaceholder": {
+    "message": "Задайте вопрос о текущей странице...",
+    "description": "Placeholder of the message field."
+  },
+  "sendButton": {
+    "message": "Отправить",
+    "description": "Button that sends the message."
+  },
+  "newChatButton": {
+    "message": "Новый диалог",
+    "description": "Button that starts a new conversation."
+  },
+  "saveChatButton": {
+    "message": "Сохранить диалог",
+    "description": "Button that stores the conversation."
+  },
+  "selectRegionButton": {
+    "message": "Выбрать регион",
+    "description": "Button that starts picking the allowed region on the page."
+  },
+  "clearRegionButton": {
+    "message": "Очистить",
+    "description": "Button that drops the selected region."
+  },
+  "regionHint": {
+    "message": "Ассистент может нажимать и заполнять только внутри выбранного региона.",
+    "description": "Explanation of the region limitation."
+  },
+  "regionSelected": {
+    "message": "Регион выбран: центр {{x}}, {{y}}, радиус {{radius}} пикс.",
+    "description": "Status of the selected region."
+  },
+  "regionRejected": {
+    "message": "Пропущено: вне выбранного региона.",
+    "description": "Status of a rejected fill action."
+  },
+  "summarizeButton": {
+    "message": "Сделать выжимку страницы",
+    "description": "Shortcut that asks for a page summary."
+  },
+  "youLabel": {
+    "message": "Вы",
+    "description": "Label of the user's own messages."
+  },
+  "assistantLabel": {
+    "message": "Ассистент",
+    "description": "Label of the assistant's messages."
+  },
+  "statusIdle": {
+    "message": "Готово",
+    "description": "Status line when nothing is running."
+  },
+  "statusThinking": {
+    "message": "Думаю...",
+    "description": "Status line while a request is running."
+  },
+  "statusSearching": {
+    "message": "Ищу в интернете...",
+    "description": "Status line while the web search tool runs."
+  },
+  "statusError": {
+    "message": "Запрос не удался: {{message}}",
+    "description": "Status line when a request failed."
+  },
+  "settingsTitle": {
+    "message": "Настройки",
+    "description": "Title of the settings screen."
+  },
+  "sendPageLabel": {
+    "message": "Передавать ассистенту всю страницу",
+    "description": "Settings toggle: send page context."
+  },
+  "sendPageHint": {
+    "message": "Ассистент получает текст всей страницы, а не только видимую часть.",
+    "description": "Explanation of the page context toggle."
+  },
+  "sendImagesLabel": {
+    "message": "Передавать изображения со страницы",
+    "description": "Settings toggle: send page images."
+  },
+  "sendImagesHint": {
+    "message": "По умолчанию выключено: передаётся только текст страницы.",
+    "description": "Explanation of the images toggle."
+  },
+  "webSearchLabel": {
+    "message": "Разрешить ассистенту поиск в интернете",
+    "description": "Settings toggle: web search."
+  },
+  "webSearchHint": {
+    "message": "Ассистент сам ищет информацию и читает результаты поиска.",
+    "description": "Explanation of the web search toggle."
+  },
+  "autofillLabel": {
+    "message": "Разрешить ассистенту заполнять поля",
+    "description": "Settings toggle: auto-fill."
+  },
+  "autofillHint": {
+    "message": "Нажатия и заполнение происходят только внутри выбранного региона.",
+    "description": "Explanation of the auto-fill toggle."
+  },
+  "regionRadiusLabel": {
+    "message": "Радиус региона (пикс.)",
+    "description": "Settings field: region radius."
+  },
+  "languageLabel": {
+    "message": "Язык",
+    "description": "Settings field: interface language."
+  },
+  "languageEnglish": {
+    "message": "English",
+    "description": "Language option."
+  },
+  "languageRussian": {
+    "message": "Русский",
+    "description": "Language option."
+  },
+  "themeLabel": {
+    "message": "Тема",
+    "description": "Settings field: panel theme."
+  },
+  "themeAuto": {
+    "message": "Как в браузере",
+    "description": "Theme option."
+  },
+  "themeLight": {
+    "message": "Светлая",
+    "description": "Theme option."
+  },
+  "themeDark": {
+    "message": "Тёмная",
+    "description": "Theme option."
+  },
+  "contextBadge": {
+    "message": "Контекст страницы: {{count}} симв.",
+    "description": "Badge showing the size of the page context."
+  },
+  "searchEndpointLabel": {
+    "message": "Адрес сервиса поиска",
+    "description": "Settings field: address of the web search service."
+  },
+  "searchEndpointHint": {
+    "message": "Пусто — встроенный сервис, которому ключ не нужен.",
+    "description": "Explanation of the search service field."
+  },
+  "searchKeyLabel": {
+    "message": "Ключ сервиса поиска",
+    "description": "Settings field: key of the web search service."
+  },
+  "summarizePrompt": {
+    "message": "Сделай краткую выжимку этой страницы.",
+    "description": "Question sent by the summarize shortcut."
+  }
+}

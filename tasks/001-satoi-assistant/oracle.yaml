@@ -1,0 +1,37 @@
+task_id: 001-satoi-assistant
+oracle:
+  path: tests/oracle/test_satoi_oracle.py
+  command: python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line -x
+  sha256: 5f806fa045ad3555a02403cdb654f51e070af7854483daa82ed23e0340b267e6
+  recorded_at: '2026-11-26T18:44:12+00:00'
+red_output: "F\n=================================== FAILURES ===================================\n\
+  E   AssertionError: assert ['extension/m...page.js', ...] == []\n      \n      Left\
+  \ contains 9 more items, first extra item: 'extension/manifest.json'\n      Use\
+  \ -v to get more diff\n/tmp/satoi-oracle-red/tests/oracle/test_satoi_oracle.py:60:\
+  \ AssertionError: assert ['extension/m...page.js', ...] == []\n===========================\
+  \ short test summary info ============================\nFAILED tests/oracle/test_satoi_oracle.py::test_extension_files_exist\
+  \ - Assert...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n\
+  1 failed in 0.01s"
+passability: 'Проходимость доказана в рабочем дереве задачи: после написания расширения
+  тот же файл оракула проходит целиком — `python3 -m pytest tests/oracle/test_satoi_oracle.py
+  -q --tb=line -x` → `14 passed`, код возврата 0. Красный прогон снят на чистой основной
+  ветке в одноразовом воркдереве `/tmp/satoi-oracle-red` (`git worktree add --detach
+  /tmp/satoi-oracle-red main`): там расширения нет, и оракул падает на первом же пункте
+  — «расширения нет, файлов 9» — код возврата 1. Воркдерев после проверки удалён.'
+records:
+- id: OR-001
+  red_output: "F\n=================================== FAILURES ===================================\n\
+    E   AssertionError: assert ['extension/m...page.js', ...] == []\n      \n    \
+    \  Left contains 9 more items, first extra item: 'extension/manifest.json'\n \
+    \     Use -v to get more diff\n/tmp/satoi-oracle-red/tests/oracle/test_satoi_oracle.py:60:\
+    \ AssertionError: assert ['extension/m...page.js', ...] == []\n===========================\
+    \ short test summary info ============================\nFAILED tests/oracle/test_satoi_oracle.py::test_extension_files_exist\
+    \ - Assert...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n\
+    1 failed in 0.01s"
+  passability: 'Проходимость доказана в рабочем дереве задачи: после написания расширения
+    тот же файл оракула проходит целиком — `python3 -m pytest tests/oracle/test_satoi_oracle.py
+    -q --tb=line -x` → `14 passed`, код возврата 0. Красный прогон снят на чистой
+    основной ветке в одноразовом воркдереве `/tmp/satoi-oracle-red` (`git worktree
+    add --detach /tmp/satoi-oracle-red main`): там расширения нет, и оракул падает
+    на первом же пункте — «расширения нет, файлов 9» — код возврата 1. Воркдерев после
+    проверки удалён.'

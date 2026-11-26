@@ -1,0 +1,97 @@
+# Изучение документации для фазы «код» задачи 001-satoi-assistant.
+# Что именно расширение говорит с провайдерами и каким сервисом ищет в интернете.
+# Источники — официальная документация Anthropic и OpenAI, снята 2026-11-26.
+
+- id: SRC-8
+  phase: код
+  kind: api
+  title: "Anthropic — Messages API (POST /v1/messages)"
+  url: https://docs.anthropic.com/en/api/messages
+  version: "API 2026-10-21 (актуальная на 2026-11-26); поддерживается и 2023-06-01"
+  currency_evidence: "страница отдаёт текущие примеры запроса с anthropic-version: 2026-10-21 и описывает Web Search Tool 20250305"
+  topics:
+    - "метод и адрес: POST {baseUrl}/v1/messages"
+    - "тело запроса: model, max_tokens, messages, system, stream"
+    - "system — строка или массив блоков {type: text}"
+    - "поток ответа: события content_block_delta с delta.type = text_delta"
+    - "встроенный инструмент поиска: type web_search_20250305, name web_search"
+  findings: >-
+    Адрес метода — {baseUrl}/messages: расширение склеивает его с базой,
+    указанной пользователем. Обязательны max_tokens (расширение просит 4096)
+    и system отдельным полем, а не сообщением с ролью system — поэтому
+    адаптер Anthropic выносит системный текст из списка сообщений в поле
+    system. Поток ответа разбирается по событиям: текст приходит в
+    content_block_delta с delta.type = text_delta, что и разбирает адаптер.
+    Встроенный в API инструмент поиска носит тип web_search_20250305 и имя
+    web_search — именно такие значения отправляет расширение; при нём поиск
+    выполняет провайдер, клиентский цикл инструментов не нужен.
+  deprecated_apis: []
+  applies_to: []
+
+- id: SRC-9
+  phase: код
+  kind: api
+  title: "Anthropic — авторизация и версионирование API"
+  url: https://platform.claude.com/docs/en/api/getting-started
+  version: "документация на 2026-11-26"
+  currency_evidence: "страница getting-started перечисляет заголовки авторизации и ссылается на актуальную версию 2026-10-21; руководство по миграции 2026-10-21 описывает удалённые параметры, но не меняет формат тела и потока"
+  topics:
+    - "заголовок Authorization: Bearer — основной способ авторизации"
+    - "заголовок x-api-key — прежний способ, всё ещё поддерживается"
+    - "anthropic-version — обязательный заголовок"
+    - "версии 2023-06-01 и 2026-10-21"
+  findings: >-
+    По текущей документации основной способ авторизации — Authorization: Bearer
+    (обязателен, если не задан x-api-key), а x-api-key — прежний способ, который
+    поддерживается. Расширение отправляет оба заголовка: Bearer — по документации,
+    x-api-key — чтобы работали шлюзы, знающие только прежний способ. Версия API
+    зафиксирована 2023-06-01: она поддерживается и её понимают шлюзы, а формат
+    запроса и потока между версиями не менялся — в руководстве по миграции
+    перечислены удалённые параметры, но не изменения формата сообщений.
+  deprecated_apis: []
+  applies_to: []
+
+- id: SRC-10
+  phase: код
+  kind: api
+  title: "OpenAI — протокол chat completions и разбор потока (официальный SDK)"
+  url: https://github.com/openai/openai-node/blob/master/src/lib/ChatCompletionStream.ts
+  version: "openai-node master, снято 2026-11-26"
+  currency_evidence: "исходники официального SDK openai-node; README пакета подтверждает вызов client.chat.completions.create({model, messages, stream})"
+  topics:
+    - "тело запроса: model, messages, stream, tools, tool_choice"
+    - "поток: choices[].delta.content для текста"
+    - "вызовы инструментов в потоке: choices[].delta.tool_calls[].function.arguments"
+    - "авторизация: Authorization: Bearer"
+  findings: >-
+    Форма запроса совпадает с тем, что строит расширение: model, messages,
+    stream, tools и tool_choice = auto. В потоке текст приходит в
+    choices[].delta.content, а аргументы вызова инструмента — по частям в
+    choices[].delta.tool_calls[].function.arguments, поэтому расширение
+    склеивает части по индексу вызова, прежде чем выполнить поиск. Ключ
+    передаётся заголовком Authorization: Bearer — так же, как в адаптере
+    Anthropic.
+  deprecated_apis: []
+  applies_to:
+    - package: pytest
+      version: "9.1"
+
+- id: SRC-11
+  phase: код
+  kind: api
+  title: "DuckDuckGo — Instant Answer API (сервис поиска по умолчанию)"
+  url: https://api.duckduckgo.com/?q=instant+answer&format=json
+  version: "Instant Answer API, ответ снят 2026-11-26"
+  currency_evidence: "живой ответ сервиса отдаёт JSON с ключами AbstractText, AbstractURL, Heading, RelatedTopics и Results — именно они разбирает расширение"
+  topics:
+    - "адрес: https://api.duckduckgo.com/?q=...&format=json"
+    - "поля ответа: AbstractText, AbstractURL, Heading, RelatedTopics, Results"
+    - "лицензия и ключи: ключ не нужен"
+  findings: >-
+    Поиск без ключа API — сознательный выбор: пользователь не обязан
+    заводить ещё и ключ поиска. Формат ответа известен и разбирается
+    расширением: сводка (AbstractText/AbstractURL) и RelatedTopics с
+    первыми результатами. Свой адрес поиска пользователь задаёт в настройках,
+    и тогда расширение ждёт JSON со списком results.
+  deprecated_apis: []
+  applies_to: []

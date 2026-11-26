@@ -1,0 +1,147 @@
+- id: E2E-01
+  layer: e2e
+  covers:
+  - AC1
+  - R2
+  file: tests/e2e/test_panel_models.py
+  fn: test_empty_state_has_no_models_and_no_requests
+- id: E2E-02
+  layer: e2e
+  covers:
+  - AC2
+  - R4
+  - R5
+  file: tests/e2e/test_panel_models.py
+  fn: test_bound_model_shows_in_the_menu_with_its_logo
+- id: E2E-03
+  layer: e2e
+  covers:
+  - AC2
+  file: tests/e2e/test_panel_models.py
+  fn: test_invalid_binding_is_refused_and_changes_nothing
+- id: E2E-04
+  layer: e2e
+  covers:
+  - AC15
+  - R18
+  file: tests/e2e/test_panel_models.py
+  fn: test_api_key_is_only_shown_masked_in_the_list
+- id: E2E-05
+  layer: e2e
+  covers:
+  - AC4
+  - R2
+  file: tests/e2e/test_panel_chat.py
+  fn: test_without_a_model_no_request_leaves_the_machine
+- id: E2E-06
+  layer: e2e
+  covers:
+  - AC5
+  - R6
+  file: tests/e2e/test_panel_chat.py
+  fn: test_answer_is_shown_in_the_tape
+- id: E2E-07
+  layer: e2e
+  covers:
+  - AC2
+  - R3
+  file: tests/e2e/test_panel_chat.py
+  fn: test_request_goes_to_the_bound_model
+- id: E2E-08
+  layer: e2e
+  covers:
+  - AC6
+  - R8
+  file: tests/e2e/test_panel_chat.py
+  fn: test_conversation_is_kept
+- id: E2E-09
+  layer: e2e
+  covers:
+  - R21
+  file: tests/e2e/test_panel_chat.py
+  fn: test_panel_stays_usable_while_the_answer_is_pending
+- id: E2E-10
+  layer: e2e
+  covers:
+  - AC3
+  - R4
+  file: tests/e2e/test_panel_context.py
+  fn: test_both_models_are_in_the_menu_and_the_active_one_is_marked
+- id: E2E-11
+  layer: e2e
+  covers:
+  - AC3
+  file: tests/e2e/test_panel_context.py
+  fn: test_switching_the_model_changes_the_addressee
+- id: E2E-12
+  layer: e2e
+  covers:
+  - AC7
+  - R9
+  file: tests/e2e/test_panel_context.py
+  fn: test_page_text_is_not_sent_while_the_option_is_off
+- id: E2E-13
+  layer: e2e
+  covers:
+  - AC7
+  - R10
+  file: tests/e2e/test_panel_context.py
+  fn: test_page_text_is_sent_once_the_option_is_on
+- id: E2E-14
+  layer: e2e
+  covers:
+  - AC8
+  - R11
+  file: tests/e2e/test_panel_context.py
+  fn: test_images_are_sent_only_with_their_own_option
+- id: E2E-15
+  layer: e2e
+  covers:
+  - AC12
+  - R15
+  file: tests/e2e/test_panel_settings.py
+  fn: test_settings_open_as_a_separate_screen
+- id: E2E-16
+  layer: e2e
+  covers:
+  - AC12
+  - R9
+  - R11
+  - R12
+  - R13
+  file: tests/e2e/test_panel_settings.py
+  fn: test_toggles_are_saved
+- id: E2E-17
+  layer: e2e
+  covers:
+  - AC13
+  - R16
+  file: tests/e2e/test_panel_settings.py
+  fn: test_language_switches_to_russian_and_back
+- id: E2E-18
+  layer: e2e
+  covers:
+  - AC14
+  - R17
+  file: tests/e2e/test_panel_settings.py
+  fn: test_theme_follows_the_browser_until_forced
+- id: E2E-19
+  layer: e2e
+  covers:
+  - AC10
+  - R13
+  file: tests/e2e/test_panel_region.py
+  fn: test_region_is_picked_and_visible
+- id: E2E-20
+  layer: e2e
+  covers:
+  - AC11
+  - R14
+  file: tests/e2e/test_panel_region.py
+  fn: test_only_the_field_inside_the_region_is_filled
+- id: E2E-21
+  layer: e2e
+  covers:
+  - AC10
+  file: tests/e2e/test_panel_region.py
+  fn: test_region_can_be_cleared

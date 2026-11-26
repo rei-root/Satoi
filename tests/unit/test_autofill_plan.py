@@ -1,0 +1,42 @@
+"""План действий: что разрешено внутри региона и что отклонено."""
+
+MODULE = "tests/js/unit/autofill-plan.mjs"
+
+
+def test_field_inside_region_is_allowed(js):
+    report = js(MODULE, "run")
+    plan = report["insidePlan"]
+    assert len(plan["apply"]) == 1
+    assert plan["apply"][0]["selector"] == "#email"
+    assert plan["apply"][0]["value"] == "user@example.com"
+    assert len(plan["rejected"]) == 1
+    assert plan["rejected"][0]["reason"] == "outside_region"
+
+
+def test_click_inside_region_is_allowed(js):
+    report = js(MODULE, "run")
+    plan = report["clickInside"]
+    assert len(plan["apply"]) == 1
+    assert plan["apply"][0]["type"] == "click"
+    assert plan["rejected"] == []
+
+
+def test_without_region_nothing_is_applied(js):
+    report = js(MODULE, "run")
+    plan = report["withoutRegion"]
+    assert plan["apply"] == []
+    assert plan["rejected"][0]["reason"] == "outside_region"
+
+
+def test_unknown_field_is_reported(js):
+    report = js(MODULE, "run")
+    plan = report["unknownField"]
+    assert plan["apply"] == []
+    assert plan["rejected"][0]["reason"] == "not_found"
+
+
+def test_field_is_found_by_visible_name(js):
+    report = js(MODULE, "run")
+    assert report["matchExact"] == "1"
+    assert report["matchPartial"] == "1"
+    assert report["matchMissing"] is None

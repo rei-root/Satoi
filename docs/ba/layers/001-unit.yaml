@@ -1,0 +1,238 @@
+- id: UT-01
+  layer: unit
+  covers:
+  - R3
+  file: tests/unit/test_models.py
+  fn: test_binding_requires_all_fields
+- id: UT-02
+  layer: unit
+  covers:
+  - R3
+  file: tests/unit/test_models.py
+  fn: test_binding_rejects_wrong_base_url
+- id: UT-03
+  layer: unit
+  covers:
+  - R5
+  file: tests/unit/test_models.py
+  fn: test_model_family_detected_by_identifier
+- id: UT-04
+  layer: unit
+  covers:
+  - R18
+  file: tests/unit/test_models.py
+  fn: test_api_key_is_masked_for_display
+- id: UT-05
+  layer: unit
+  covers:
+  - R3
+  - R5
+  file: tests/unit/test_models.py
+  fn: test_binding_normalized
+- id: UT-06
+  layer: unit
+  covers:
+  - R9
+  - R11
+  - R12
+  - R13
+  file: tests/unit/test_settings.py
+  fn: test_settings_default_to_nothing_leaving_the_machine
+- id: UT-07
+  layer: unit
+  covers:
+  - R13
+  file: tests/unit/test_settings.py
+  fn: test_region_radius_is_clamped
+- id: UT-08
+  layer: unit
+  covers:
+  - R17
+  file: tests/unit/test_settings.py
+  fn: test_theme_follows_browser_until_forced
+- id: UT-09
+  layer: unit
+  covers:
+  - R16
+  file: tests/unit/test_settings.py
+  fn: test_locale_falls_back_to_english
+- id: UT-10
+  layer: unit
+  covers:
+  - R20
+  file: tests/unit/test_settings.py
+  fn: test_message_substitution_keeps_unknown_names
+- id: UT-11
+  layer: unit
+  covers:
+  - R13
+  file: tests/unit/test_region.py
+  fn: test_point_inside_region_is_allowed
+- id: UT-12
+  layer: unit
+  covers:
+  - R13
+  - R14
+  file: tests/unit/test_region.py
+  fn: test_point_outside_region_is_forbidden
+- id: UT-13
+  layer: unit
+  covers:
+  - R13
+  file: tests/unit/test_region.py
+  fn: test_without_region_nothing_is_allowed
+- id: UT-14
+  layer: unit
+  covers:
+  - R3
+  - R19
+  file: tests/unit/test_providers.py
+  fn: test_anthropic_request_shape
+- id: UT-15
+  layer: unit
+  covers:
+  - R3
+  - R19
+  file: tests/unit/test_providers.py
+  fn: test_openai_request_shape
+- id: UT-16
+  layer: unit
+  covers:
+  - R18
+  - R19
+  file: tests/unit/test_providers.py
+  fn: test_api_key_stays_in_the_header_only
+- id: UT-17
+  layer: unit
+  covers:
+  - R3
+  file: tests/unit/test_providers.py
+  fn: test_unknown_provider_falls_back_to_openai_protocol
+- id: UT-18
+  layer: unit
+  covers:
+  - R12
+  file: tests/unit/test_providers.py
+  fn: test_web_search_tool_is_offered_only_when_enabled
+- id: UT-19
+  layer: unit
+  covers:
+  - R7
+  file: tests/unit/test_sse_search.py
+  fn: test_sse_stream_is_split_into_events
+- id: UT-20
+  layer: unit
+  covers:
+  - R7
+  file: tests/unit/test_sse_search.py
+  fn: test_empty_and_comment_blocks_yield_nothing
+- id: UT-21
+  layer: unit
+  covers:
+  - R12
+  - R19
+  file: tests/unit/test_sse_search.py
+  fn: test_search_url_points_at_the_configured_service
+- id: UT-22
+  layer: unit
+  covers:
+  - R12
+  file: tests/unit/test_sse_search.py
+  fn: test_search_results_are_normalized
+- id: UT-23
+  layer: unit
+  covers:
+  - R9
+  - R10
+  file: tests/unit/test_chat_messages.py
+  fn: test_page_text_is_not_sent_unless_allowed
+- id: UT-24
+  layer: unit
+  covers:
+  - R11
+  file: tests/unit/test_chat_messages.py
+  fn: test_images_are_not_sent_unless_allowed
+- id: UT-25
+  layer: unit
+  covers:
+  - R8
+  file: tests/unit/test_chat_messages.py
+  fn: test_history_is_kept_and_the_ask_goes_last
+- id: UT-26
+  layer: unit
+  covers:
+  - R9
+  - R10
+  - R11
+  file: tests/unit/test_chat_messages.py
+  fn: test_context_payload_follows_the_settings
+- id: UT-27
+  layer: unit
+  covers:
+  - R14
+  file: tests/unit/test_chat_messages.py
+  fn: test_actions_are_read_from_the_answer
+- id: UT-28
+  layer: unit
+  covers:
+  - R13
+  - R14
+  file: tests/unit/test_autofill_plan.py
+  fn: test_field_inside_region_is_allowed
+- id: UT-29
+  layer: unit
+  covers:
+  - R14
+  file: tests/unit/test_autofill_plan.py
+  fn: test_click_inside_region_is_allowed
+- id: UT-30
+  layer: unit
+  covers:
+  - R13
+  - R14
+  file: tests/unit/test_autofill_plan.py
+  fn: test_without_region_nothing_is_applied
+- id: UT-31
+  layer: unit
+  covers:
+  - R14
+  file: tests/unit/test_autofill_plan.py
+  fn: test_unknown_field_is_reported
+- id: UT-32
+  layer: unit
+  covers:
+  - R14
+  file: tests/unit/test_autofill_plan.py
+  fn: test_field_is_found_by_visible_name
+- id: UT-33
+  layer: unit
+  covers:
+  - R1
+  - R2
+  file: tests/unit/test_package.py
+  fn: test_manifest_declares_sidebar_panel
+- id: UT-34
+  layer: unit
+  covers:
+  - R22
+  file: tests/unit/test_package.py
+  fn: test_manifest_requests_only_needed_permissions
+- id: UT-35
+  layer: unit
+  covers:
+  - R16
+  - R20
+  file: tests/unit/test_package.py
+  fn: test_both_locales_carry_the_same_keys
+- id: UT-36
+  layer: unit
+  covers:
+  - R20
+  file: tests/unit/test_package.py
+  fn: test_panel_markup_holds_no_hardcoded_labels
+- id: UT-37
+  layer: unit
+  covers:
+  - R22
+  file: tests/unit/test_package.py
+  fn: test_excluded_capabilities_are_absent_from_the_source

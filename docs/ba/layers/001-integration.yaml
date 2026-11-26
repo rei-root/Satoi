@@ -1,0 +1,67 @@
+- id: IT-01
+  layer: integration
+  covers:
+  - R10
+  file: tests/integration/test_page_context.py
+  fn: test_whole_page_text_is_read_not_only_the_visible_part
+- id: IT-02
+  layer: integration
+  covers:
+  - R10
+  file: tests/integration/test_page_context.py
+  fn: test_scripts_and_hidden_text_are_not_page_text
+- id: IT-03
+  layer: integration
+  covers:
+  - R10
+  file: tests/integration/test_page_context.py
+  fn: test_navigation_text_is_part_of_the_page
+- id: IT-04
+  layer: integration
+  covers:
+  - R11
+  file: tests/integration/test_page_context.py
+  fn: test_images_are_collected_with_alt_text
+- id: IT-05
+  layer: integration
+  covers:
+  - R13
+  file: tests/integration/test_page_context.py
+  fn: test_fields_are_collected_with_selectors_and_labels
+- id: IT-06
+  layer: integration
+  covers:
+  - R14
+  file: tests/integration/test_page_context.py
+  fn: test_filling_a_field_sets_the_value
+- id: IT-07
+  layer: integration
+  covers:
+  - R7
+  file: tests/integration/test_chat_stream.py
+  fn: test_answer_arrives_in_pieces
+- id: IT-08
+  layer: integration
+  covers:
+  - R12
+  - AC9
+  file: tests/integration/test_chat_stream.py
+  fn: test_search_tool_is_offered_and_executed
+- id: IT-09
+  layer: integration
+  covers:
+  - R12
+  file: tests/integration/test_chat_stream.py
+  fn: test_request_carries_the_tool_definition
+- id: IT-10
+  layer: integration
+  covers:
+  - R8
+  file: tests/integration/test_store.py
+  fn: test_settings_and_models_survive_a_roundtrip
+- id: IT-11
+  layer: integration
+  covers:
+  - R18
+  file: tests/integration/test_store.py
+  fn: test_nothing_is_written_to_sync_storage
