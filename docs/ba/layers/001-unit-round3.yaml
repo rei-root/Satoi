@@ -1,0 +1,7 @@
+- id: UT-111
+  layer: unit
+  covers:
+  - ASSUMED-2
+  - ASSUMED-6
+  file: tests/unit/test_errors.py
+  fn: test_a_rejected_request_with_images_says_so

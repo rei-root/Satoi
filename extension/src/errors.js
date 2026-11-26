@@ -20,8 +20,11 @@ export class ChatError extends Error {
 /**
  * Объяснение ошибки для пользователя.
  * Возвращает ключи строк локализации: текст подставляет панель.
+ *
+ * `hasImages` — к запросу ли были приложены картинки. Если да, то отказ
+ * почти наверняка про них: об этом и говорим, а не «запрос не завершился».
  */
-export function explainError(error) {
+export function explainError(error, { hasImages = false } = {}) {
   const status = Number(error?.status ?? 0);
   const kind = String(error?.kind ?? "");
   const message = String(error?.message ?? "");
@@ -40,6 +43,9 @@ export function explainError(error) {
   }
   if (status >= 500) {
     return { titleKey: "errorStopped", detailKey: "errorKeyProvider" };
+  }
+  if (hasImages && (status === 400 || status === 422)) {
+    return { titleKey: "errorStopped", detailKey: "errorKeyImages" };
   }
   if (status === 400 && /image|picture|изображен/i.test(message)) {
     return { titleKey: "errorStopped", detailKey: "errorKeyUnsupported" };

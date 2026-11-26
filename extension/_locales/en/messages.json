@@ -331,6 +331,10 @@
     "message": "The model cannot work with images. Turn off sending images and try again.",
     "description": "Explanation of images the model cannot use."
   },
+  "errorKeyImages": {
+    "message": "The model service did not accept the images. Turn off sending images and try again.",
+    "description": "Explanation of a rejected image request."
+  },
   "errorKeyEmpty": {
     "message": "The model returned an empty answer. Try asking in a different way.",
     "description": "Explanation of an empty answer."

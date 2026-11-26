@@ -417,7 +417,9 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         },
       });
     } catch (error) {
-      const explanation = explainError(error);
+      const explanation = explainError(error, {
+        hasImages: payload.images.length > 0,
+      });
       answer.text = "";
       answer.error = {
         title: state.t(explanation.titleKey),

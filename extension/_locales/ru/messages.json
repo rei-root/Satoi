@@ -331,6 +331,10 @@
     "message": "Модель не работает с изображениями. Отключите передачу изображений и повторите.",
     "description": "Explanation of images the model cannot use."
   },
+  "errorKeyImages": {
+    "message": "Сервис модели не принял картинки. Отключите передачу изображений и повторите.",
+    "description": "Explanation of a rejected image request."
+  },
   "errorKeyEmpty": {
     "message": "Модель вернула пустой ответ. Попробуйте спросить иначе.",
     "description": "Explanation of an empty answer."

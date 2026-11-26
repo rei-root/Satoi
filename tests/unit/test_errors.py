@@ -30,3 +30,9 @@ def test_unknown_failure_gets_a_general_explanation(js):
 def test_images_the_model_cannot_use_are_explained(js):
     report = js(MODULE, "run")
     assert report["imageNotSupported"]["detailKey"] == "errorKeyUnsupported"
+
+
+def test_a_rejected_request_with_images_says_so(js):
+    report = js(MODULE, "run")
+    assert report["imagesRejected"]["detailKey"] == "errorKeyImages"
+    assert report["imagesRejectedWithoutImages"]["detailKey"] == "errorKeyGeneric"

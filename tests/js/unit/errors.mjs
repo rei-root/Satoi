@@ -15,6 +15,10 @@ export function run() {
     network: explain(0, "network"),
     empty: explain(0, "empty"),
     imageNotSupported: explain(400, "http", "image format is not supported"),
+    imagesRejected: explainError(new ChatError("HTTP 400", { status: 400 }), {
+      hasImages: true,
+    }),
+    imagesRejectedWithoutImages: explainError(new ChatError("HTTP 400", { status: 400 })),
     unknown: explain(0, "unknown"),
     plainError: explainError(new Error("что-то сломалось")),
   };
