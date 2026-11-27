@@ -139,9 +139,12 @@ export function collectPageContext(doc = globalThis.document) {
  * Собрать поля и кнопки страницы с их положением в координатах страницы.
  * Положение нужно, чтобы решить, попадает ли поле в разрешённый регион.
  *
- * Собираются не только поля ввода: варианты ответа на странице — это часто
- * не `<input type=radio>`, а своя кнопка с ролью. Такие элементы тоже
- * попадают в список, иначе агент не найдёт, куда нажать.
+ * Собираются не только поля ввода: вариант ответа на странице — это часто
+ * ни `<input type=radio>`, ни кнопка с ролью, а просто элемент с текстом, у
+ * которого обработчик клика подвешен изнутри страницы (React и подобные не
+ * оставляют в разметке никаких следов). Поэтому в список попадают и
+ * элементы с собственным коротким текстом: по такому тексту агент найдёт
+ * вариант и нажмёт на него.
  */
 export function collectFields(doc = globalThis.document) {
   const actionable = [
@@ -207,6 +210,28 @@ export function collectFields(doc = globalThis.document) {
     return "";
   }
 
+  /** Собственный текст элемента: только прямые текстовые узлы. */
+  function ownText(element) {
+    let text = "";
+    for (const node of element.childNodes) {
+      if (node.nodeType === 3) {
+        text += node.nodeValue ?? "";
+      }
+    }
+    return text.replace(/\s+/g, " ").trim();
+  }
+
+  /** Глубина элемента в дереве: чем глубже, тем конкретнее. */
+  function depthOf(element) {
+    let depth = 0;
+    let node = element;
+    while (node && node.nodeType === 1) {
+      depth += 1;
+      node = node.parentElement;
+    }
+    return depth;
+  }
+
   function labels(element) {
     const parts = [];
     // Подписи одного поля часто повторяются («email» в name и в id) —
@@ -239,7 +264,7 @@ export function collectFields(doc = globalThis.document) {
         push(label.textContent || "");
       }
     }
-    push(element.textContent || "", 80);
+    push(ownText(element), 80);
     push(contextText(element));
     push(attribute("placeholder"));
     push(attribute("name"));
@@ -247,10 +272,47 @@ export function collectFields(doc = globalThis.document) {
     return parts.join(" ").replace(/\s+/g, " ").trim();
   }
 
+  /** Похоже ли на настоящую кнопку: роль, обработчик, курсор-указатель. */
+  function isInteractive(element, own) {
+    if (!own) {
+      return false;
+    }
+    const tag = element.tagName?.toLowerCase() ?? "";
+    if (["input", "textarea", "select", "button", "label", "summary", "a"].includes(tag)) {
+      return true;
+    }
+    if (element.getAttribute?.("role")) {
+      return true;
+    }
+    if (element.getAttribute?.("onclick")) {
+      return true;
+    }
+    const view = doc?.defaultView;
+    if (view?.getComputedStyle) {
+      try {
+        if (view.getComputedStyle(element).cursor === "pointer") {
+          return true;
+        }
+      } catch {
+        // Стили недоступны — считаем элемент обычным текстом.
+      }
+    }
+    return false;
+  }
+
+  const elements = new Set(doc?.querySelectorAll?.(actionable) ?? []);
+  // Элементы с собственным коротким текстом: по ним находится вариант
+  // ответа, даже если в разметке нет ни поля, ни роли, ни обработчика.
+  for (const element of doc?.querySelectorAll?.("*") ?? []) {
+    const text = ownText(element);
+    if (text && text.length <= 120) {
+      elements.add(element);
+    }
+  }
+
   const fields = [];
-  const seen = new Set();
-  const elements = [...(doc?.querySelectorAll?.(actionable) ?? [])];
-  elements.forEach((element, index) => {
+  let index = 0;
+  for (const element of elements) {
     const rect = element.getBoundingClientRect?.() ?? {
       left: 0,
       top: 0,
@@ -259,19 +321,22 @@ export function collectFields(doc = globalThis.document) {
     };
     const scrollX = doc?.defaultView?.scrollX ?? 0;
     const scrollY = doc?.defaultView?.scrollY ?? 0;
-    const field = {
+    const own = ownText(element);
+    fields.push({
       id: String(index),
       selector: cssPath(element),
       label: labels(element),
-      tag: element.tagName.toLowerCase(),
+      text: own,
+      tag: element.tagName?.toLowerCase() ?? "",
       type: element.getAttribute?.("type") || "",
       role: element.getAttribute?.("role") || "",
+      interactive: isInteractive(element, own),
+      depth: depthOf(element),
       x: rect.left + rect.width / 2 + scrollX,
       y: rect.top + rect.height / 2 + scrollY,
-    };
-    fields.push(field);
-    seen.add(element);
-  });
+    });
+    index += 1;
+  }
   return fields;
 }
 

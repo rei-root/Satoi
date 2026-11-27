@@ -31,14 +31,14 @@ export async function run() {
         "data: [DONE]\n\n",
       ]),
   });
-  const { document, window } = env;
+  const { document, window, pageDocument } = env;
 
-  const form = document.createElement("div");
+  const form = pageDocument.createElement("div");
   form.innerHTML =
     '<input id="email" name="email" aria-label="Email" /><input id="phone" name="phone" aria-label="Phone" />';
-  document.body.appendChild(form);
-  place(document.getElementById("email"), 100, 100);
-  place(document.getElementById("phone"), 900, 100);
+  pageDocument.body.appendChild(form);
+  place(pageDocument.getElementById("email"), 100, 100);
+  place(pageDocument.getElementById("phone"), 900, 100);
 
   await bindModel(document, {
     name: "Gateway",
@@ -51,11 +51,11 @@ export async function run() {
   await env.panel.updateSettings({ autofill: true, regionRadius: 60 });
 
   const picking = env.panel.selectRegion();
-  await waitFor(() => document.getElementById("satoi-region-preview"), {
+  await waitFor(() => pageDocument.getElementById("satoi-region-preview"), {
     label: "предпросмотр региона",
   });
   for (const type of ["mousedown", "mousemove", "mouseup"]) {
-    document.getElementById("email").dispatchEvent(
+    pageDocument.getElementById("email").dispatchEvent(
       new window.MouseEvent(type, {
         clientX: type === "mousedown" ? 50 : 400,
         clientY: type === "mousedown" ? 50 : 400,
@@ -69,26 +69,26 @@ export async function run() {
   const region = {
     stored: env.storage.get("region"),
     status: document.getElementById("region-status").textContent,
-    overlay: Boolean(document.getElementById("satoi-region-overlay")),
+    overlay: Boolean(pageDocument.getElementById("satoi-region-overlay")),
   };
 
   document.getElementById("composer-input").value = "Заполни форму";
   document.getElementById("send-button").click();
   await waitFor(
-    () => document.getElementById("email").value !== "",
+    () => pageDocument.getElementById("email").value !== "",
     { label: "заполнение поля" },
   );
 
   const filled = {
-    email: document.getElementById("email").value,
-    phone: document.getElementById("phone").value,
+    email: pageDocument.getElementById("email").value,
+    phone: pageDocument.getElementById("phone").value,
     messages: readMessages(document),
   };
 
   await env.panel.clearSelectedRegion();
   const cleared = {
     stored: env.storage.get("region"),
-    overlay: Boolean(document.getElementById("satoi-region-overlay")),
+    overlay: Boolean(pageDocument.getElementById("satoi-region-overlay")),
   };
 
   return { region, filled, cleared };

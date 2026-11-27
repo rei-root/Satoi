@@ -1,0 +1,7 @@
+- id: UT-401
+  layer: unit
+  covers:
+  - ASSUMED-11
+  - ASSUMED-8
+  file: tests/unit/test_autofill_plan.py
+  fn: test_option_is_found_by_its_own_text

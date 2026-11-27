@@ -86,9 +86,11 @@ export function matchFieldByIndex(fields, target) {
 
 /**
  * Найти поле по описанию от модели.
- * Модель видит страницу глазами пользователя и знает, что поле называется
- * «Email», а не знает селекторов. Поэтому ищем по подписям, а поля ввода
- * предпочитаем кнопкам.
+ *
+ * Модель видит страницу глазами пользователя и знает, что элемент называется
+ * «Нефть», а не знает селекторов. Поэтому ищем по тексту: сначала по
+ * собственному тексту элемента (это и есть названный вариант), затем по
+ * подписи и по окружению.
  */
 export function matchField(fields, target) {
   const needle = String(target ?? "").trim().toLowerCase();
@@ -96,10 +98,18 @@ export function matchField(fields, target) {
   if (!needle) {
     return null;
   }
+  const own = (field) => String(field?.text ?? "").toLowerCase();
   const label = (field) => String(field?.label ?? "").toLowerCase();
-  const exact = list.filter((field) => label(field).includes(needle));
-  if (exact.length) {
-    return exact.find((field) => EDITABLE_TAGS.includes(field.tag)) ?? exact[0];
+
+  // Собственный текст элемента — самое точное совпадение: так назван именно
+  // этот вариант ответа, а не что-то вокруг него.
+  const byOwn = list.filter((field) => own(field).includes(needle));
+  if (byOwn.length) {
+    return byOwn.sort((a, b) => score(b) - score(a))[0];
+  }
+  const byLabel = list.filter((field) => label(field).includes(needle));
+  if (byLabel.length) {
+    return byLabel.sort((a, b) => score(b) - score(a))[0];
   }
   const byIndex = matchFieldByIndex(list, needle);
   if (byIndex) {
@@ -109,7 +119,15 @@ export function matchField(fields, target) {
   const byWord = list.filter((field) =>
     words.some((word) => label(field).includes(word)),
   );
-  return byWord.find((field) => EDITABLE_TAGS.includes(field.tag)) ?? byWord[0] ?? null;
+  return byWord.sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+/**
+ * Чем конкретнее совпадение, тем лучше: интерактивный элемент важнее
+ * простого текста, а внутри текста важнее тот, что ближе к нужному слову.
+ */
+function score(field) {
+  return (field?.interactive ? 1000 : 0) + (Number(field?.depth) || 0);
 }
 
 /**

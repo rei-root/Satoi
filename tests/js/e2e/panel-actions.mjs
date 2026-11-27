@@ -56,12 +56,12 @@ export async function run() {
       ]);
     },
   });
-  const { document, window } = env;
+  const { document, window, pageDocument } = env;
 
-  const form = document.createElement("div");
+  const form = pageDocument.createElement("div");
   form.innerHTML = '<input id="email" name="email" aria-label="Email" />';
-  document.body.appendChild(form);
-  place(document.getElementById("email"), 100, 100);
+  pageDocument.body.appendChild(form);
+  place(pageDocument.getElementById("email"), 100, 100);
 
   await bindModel(document, {
     name: "Gateway",
@@ -73,11 +73,11 @@ export async function run() {
   await env.panel.updateSettings({ autofill: true, regionRadius: 60 });
 
   const picking = env.panel.selectRegion();
-  await waitFor(() => document.getElementById("satoi-region-preview"), {
+  await waitFor(() => pageDocument.getElementById("satoi-region-preview"), {
     label: "предпросмотр региона",
   });
   for (const type of ["mousedown", "mousemove", "mouseup"]) {
-    document.getElementById("email").dispatchEvent(
+    pageDocument.getElementById("email").dispatchEvent(
       new window.MouseEvent(type, {
         clientX: type === "mousedown" ? 50 : 400,
         clientY: type === "mousedown" ? 50 : 400,
@@ -90,7 +90,7 @@ export async function run() {
 
   document.getElementById("composer-input").value = "Заполни и найди";
   document.getElementById("send-button").click();
-  await waitFor(() => document.getElementById("email").value !== "", {
+  await waitFor(() => pageDocument.getElementById("email").value !== "", {
     label: "заполнение поля",
   });
 
@@ -100,12 +100,12 @@ export async function run() {
     ].map((node) => node.textContent),
     body: document.querySelector("#messages .message:last-child .message-body")
       ?.textContent ?? "",
-    filled: document.getElementById("email").value,
+    filled: pageDocument.getElementById("email").value,
   };
 
   // Без региона поле трогать нельзя — и пользователь должен это увидеть.
   await env.panel.clearSelectedRegion();
-  document.getElementById("email").value = "";
+  pageDocument.getElementById("email").value = "";
   document.getElementById("composer-input").value = "Снова";
   document.getElementById("send-button").click();
   await waitFor(
@@ -120,7 +120,7 @@ export async function run() {
     activities: [
       ...document.querySelectorAll("#messages .message-assistant:last-child .activity-item"),
     ].map((node) => node.textContent),
-    filled: document.getElementById("email").value,
+    filled: pageDocument.getElementById("email").value,
   };
 
   return {

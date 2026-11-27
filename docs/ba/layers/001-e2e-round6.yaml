@@ -1,0 +1,7 @@
+- id: E2E-401
+  layer: e2e
+  covers:
+  - ASSUMED-11
+  - ASSUMED-8
+  file: tests/e2e/test_panel_option.py
+  fn: test_plain_option_is_pressed_too

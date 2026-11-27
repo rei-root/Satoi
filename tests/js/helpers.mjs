@@ -96,8 +96,12 @@ export async function waitFor(predicate, { timeout = 4000, label = "услови
  * Разметка берётся из `extension/panel/panel.html` — та же, что в браузере.
  * `respond` вызывается для сетевых запросов к API; запросы к файлам
  * расширения отдаются с диска.
+ *
+ * Панель и страница — это РАЗНЫЕ документы, как в браузере: панель живёт в
+ * сайдбаре, страница — во вкладке. Если делить один документ, текст переписки
+ * панели попадает в список элементов страницы, и тесты врут.
  */
-export async function createPanelEnv({ storage = {}, respond = null } = {}) {
+export async function createPanelEnv({ storage = {}, respond = null, pageHtml = null } = {}) {
   const panelHtml = await readFile(
     path.join(ROOT, "extension/panel/panel.html"),
     "utf8",
@@ -106,6 +110,10 @@ export async function createPanelEnv({ storage = {}, respond = null } = {}) {
     url: "moz-extension://test/panel/panel.html",
   });
   const { window } = dom;
+  const pageDom = new JSDOM(pageHtml ?? "<!DOCTYPE html><html><body></body></html>", {
+    url: "https://example.com/",
+  });
+  const pageDocument = pageDom.window.document;
   const calls = [];
   const local = new Map(Object.entries(storage));
 
@@ -134,8 +142,8 @@ export async function createPanelEnv({ storage = {}, respond = null } = {}) {
       async executeScript({ func, args = [] }) {
         const previousDocument = globalThis.document;
         const previousWindow = globalThis.window;
-        globalThis.document = window.document;
-        globalThis.window = window;
+        globalThis.document = pageDocument;
+        globalThis.window = pageDom.window;
         try {
           return [{ frameId: 0, result: await func(...args) }];
         } finally {
@@ -186,6 +194,8 @@ export async function createPanelEnv({ storage = {}, respond = null } = {}) {
   return {
     window,
     document: window.document,
+    page: pageDom.window,
+    pageDocument,
     browser,
     fetchImpl,
     calls,

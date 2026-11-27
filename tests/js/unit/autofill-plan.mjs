@@ -74,5 +74,19 @@ export function run() {
       ],
       region,
     }),
+    plainOptionMatch: matchField(
+      [
+        { id: "0", selector: "div > span", label: "Нефть", text: "Нефть", tag: "span", interactive: false, depth: 6, x: 100, y: 100 },
+        { id: "1", selector: "div > label", label: "Электричество", text: "Электричество", tag: "label", interactive: true, depth: 5, x: 100, y: 140 },
+      ],
+      "Нефть",
+    ),
+    ownTextWins: matchField(
+      [
+        { id: "0", selector: "div", label: "Нефть Электричество", text: "", tag: "div", interactive: true, depth: 4, x: 100, y: 100 },
+        { id: "1", selector: "div > span", label: "Нефть", text: "Нефть", tag: "span", interactive: false, depth: 6, x: 100, y: 100 },
+      ],
+      "Нефть",
+    ),
   };
 }

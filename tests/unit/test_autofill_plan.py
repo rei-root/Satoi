@@ -62,3 +62,9 @@ def test_text_field_is_still_filled(js):
     report = js(MODULE, "run")
     assert report["editablePlan"]["apply"][0]["type"] == "fill"
     assert report["editablePlan"]["apply"][0]["value"] == "a@b.c"
+
+
+def test_option_is_found_by_its_own_text(js):
+    report = js(MODULE, "run")
+    assert report["plainOptionMatch"]["id"] == "0"
+    assert report["ownTextWins"]["id"] == "1"

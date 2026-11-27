@@ -2,8 +2,8 @@ task_id: 001-satoi-assistant
 oracle:
   path: tests/oracle/test_satoi_oracle.py
   command: python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line --no-header
-  sha256: 4650bc7c899f906ac79b1b5c444209332119132d89efbbbf1ffac01b57c88268
-  recorded_at: '2026-11-27T06:53:37+00:00'
+  sha256: 873975ac65358ee6d032f8b0f9697ef972d731c34484886d050319dae2a265e7
+  recorded_at: '2026-11-27T07:23:26+00:00'
 red_output: "F\n=================================== FAILURES ===================================\n\
   E   AssertionError: assert ['extension/m...page.js', ...] == []\n      \n      Left\
   \ contains 9 more items, first extra item: 'extension/manifest.json'\n      Use\
@@ -73,7 +73,28 @@ red_output: "F\n=================================== FAILURES ===================
   =========================== short test summary info ============================\n\
   FAILED tests/oracle/test_satoi_oracle.py::test_tables_are_rendered_as_tables\nFAILED\
   \ tests/oracle/test_satoi_oracle.py::test_page_functions_work_after_serialization\n\
-  2 failed, 20 passed in 15.46s"
+  2 failed, 20 passed in 15.46s\n\n...................FF..                       \
+  \                           [100%]\n=================================== FAILURES\
+  \ ===================================\nE   AssertionError: ошибка в коде расширения:\
+  \ Error: не дождались: нажатие по варианту без роли\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async runPlainOption (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:165:3)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:148:18)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: нажатие по варианту\
+  \ без роли\nE   AssertionError: ошибка в коде расширения: Error: не дождались: нажатие\
+  \ по варианту без роли\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async runPlainOption (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:165:3)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:148:18)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: нажатие по варианту\
+  \ без роли\n=========================== short test summary info ============================\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_agent_can_press_an_option_that_is_not_a_field\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_agent_presses_an_option_without_any_markup_hints\n\
+  2 failed, 21 passed in 27.64s"
 passability: 'Проходимость доказана в рабочем дереве задачи: после написания расширения
   тот же файл оракула проходит целиком — `python3 -m pytest tests/oracle/test_satoi_oracle.py
   -q --tb=line -x` → `14 passed`, код возврата 0. Красный прогон снят на чистой основной
@@ -100,7 +121,14 @@ passability: 'Проходимость доказана в рабочем дер
   расширен двумя проверками и снят красным на коде, который уже был у владельца: исходники
   откачены на предыдущий коммит, те же проверки дают `2 failed, 20 passed` (таблица
   не разобрана, выбор региона в сериализованной функции обрывается). После правок
-  тот же прогон даёт `22 passed`.'
+  тот же прогон даёт `22 passed`.
+
+
+  Пятый круг — агент нажимает на вариант ответа, в разметке которого нет ни поля ввода,
+  ни роли, ни обработчика. Оракул дополнен проверкой и снят красным на коде, который
+  уже был у владельца: исходники откачены на предыдущий коммит, проверка падает с
+  «не дождались: нажатие по варианту без роли» — `2 failed, 21 passed`. После правок
+  тот же прогон даёт `23 passed`.'
 records:
 - id: OR-001
   red_output: "F\n=================================== FAILURES ===================================\n\
@@ -201,3 +229,31 @@ records:
     был у владельца: исходники откачены на предыдущий коммит, те же проверки дают
     `2 failed, 20 passed` (таблица не разобрана, выбор региона в сериализованной функции
     обрывается). После правок тот же прогон даёт `22 passed`.'
+- id: OR-005
+  red_output: "...................FF..                                           \
+    \       [100%]\n=================================== FAILURES ===================================\n\
+    E   AssertionError: ошибка в коде расширения: Error: не дождались: нажатие по\
+    \ варианту без роли\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async runPlainOption (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:165:3)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:148:18)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: нажатие по варианту\
+    \ без роли\nE   AssertionError: ошибка в коде расширения: Error: не дождались:\
+    \ нажатие по варианту без роли\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async runPlainOption (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:165:3)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:148:18)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: нажатие по варианту\
+    \ без роли\n=========================== short test summary info ============================\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_agent_can_press_an_option_that_is_not_a_field\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_agent_presses_an_option_without_any_markup_hints\n\
+    2 failed, 21 passed in 27.64s"
+  passability: 'Пятый круг — агент нажимает на вариант ответа, в разметке которого
+    нет ни поля ввода, ни роли, ни обработчика. Оракул дополнен проверкой и снят красным
+    на коде, который уже был у владельца: исходники откачены на предыдущий коммит,
+    проверка падает с «не дождались: нажатие по варианту без роли» — `2 failed, 21
+    passed`. После правок тот же прогон даёт `23 passed`.'

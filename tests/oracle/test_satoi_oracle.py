@@ -220,6 +220,12 @@ def test_agent_can_press_an_option_that_is_not_a_field():
     assert "```" not in report["body"]
 
 
+def test_agent_presses_an_option_without_any_markup_hints():
+    report = call_js("tests/js/e2e/panel-option.mjs", "run")
+    assert report["plain"]["clicks"] == 1
+    assert any("Clicked" in item for item in report["plain"]["activities"])
+
+
 def test_tables_are_rendered_as_tables():
     report = call_js("tests/js/integration/markdown-render.mjs", "run")
     assert report["headers"] == ["Колонка", "Отношение"]

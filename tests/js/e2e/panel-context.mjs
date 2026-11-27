@@ -22,12 +22,12 @@ export async function run() {
         "data: [DONE]\n\n",
       ]),
   });
-  const { document } = env;
+  const { document, pageDocument } = env;
 
-  const article = document.createElement("article");
+  const article = pageDocument.createElement("article");
   article.innerHTML =
     "<p>Секретный текст страницы.</p><img src='https://example.com/a.png' alt='Картинка' />";
-  document.body.appendChild(article);
+  pageDocument.body.appendChild(article);
 
   await bindModel(document, {
     name: "First",

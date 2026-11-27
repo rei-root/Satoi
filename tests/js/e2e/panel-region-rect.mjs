@@ -60,9 +60,9 @@ function click(window, target, at) {
 
 export async function run() {
   const env = await createPanelEnv();
-  const { document, window } = env;
+  const { document, window, pageDocument } = env;
 
-  const block = document.createElement("section");
+  const block = pageDocument.createElement("section");
   block.id = "block";
   block.innerHTML = "<p>Вопрос теста</p><span>Вариант</span>";
   block.getBoundingClientRect = () => ({
@@ -73,7 +73,7 @@ export async function run() {
     right: 540,
     bottom: 360,
   });
-  document.body.appendChild(block);
+  pageDocument.body.appendChild(block);
   const inside = block.querySelector("span");
 
   await bindModel(document, {
@@ -86,7 +86,7 @@ export async function run() {
 
   // Регион рисуют перетаскиванием.
   const first = env.panel.selectRegion();
-  await waitFor(() => document.getElementById("satoi-region-preview"), {
+  await waitFor(() => pageDocument.getElementById("satoi-region-preview"), {
     label: "предпросмотр региона",
   });
   drag(window, inside, { x: 100, y: 100 }, { x: 400, y: 300 });
@@ -100,7 +100,7 @@ export async function run() {
   // Кликом выбирают целый блок под курсором.
   await env.panel.clearSelectedRegion();
   const second = env.panel.selectRegion();
-  await waitFor(() => document.getElementById("satoi-region-preview"), {
+  await waitFor(() => pageDocument.getElementById("satoi-region-preview"), {
     label: "предпросмотр региона",
   });
   click(window, inside, { x: 100, y: 100 });
