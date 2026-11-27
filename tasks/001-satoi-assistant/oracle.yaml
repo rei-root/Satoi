@@ -2,8 +2,8 @@ task_id: 001-satoi-assistant
 oracle:
   path: tests/oracle/test_satoi_oracle.py
   command: python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line --no-header
-  sha256: b1a97190c08bfc6e0b6da3b4bc801b0132a17dd638be05d039d7d94f9a49e9e8
-  recorded_at: '2026-11-26T19:47:21+00:00'
+  sha256: 0dee7862a99e4f72fe001607c2e6818a89f7617368f6207d709590fe81241044
+  recorded_at: '2026-11-27T06:35:57+00:00'
 red_output: "F\n=================================== FAILURES ===================================\n\
   E   AssertionError: assert ['extension/m...page.js', ...] == []\n      \n      Left\
   \ contains 9 more items, first extra item: 'extension/manifest.json'\n      Use\
@@ -35,7 +35,34 @@ red_output: "F\n=================================== FAILURES ===================
   FAILED tests/oracle/test_satoi_oracle.py::test_answers_are_rendered_as_markdown\n\
   FAILED tests/oracle/test_satoi_oracle.py::test_failure_is_explained_in_human_language\n\
   FAILED tests/oracle/test_satoi_oracle.py::test_agent_actions_are_visible_and_commands_are_not\n\
-  3 failed, 14 passed in 16.45s"
+  3 failed, 14 passed in 16.45s\n\n.................FFF                          \
+  \                           [100%]\n=================================== FAILURES\
+  \ ===================================\nE   AssertionError: ошибка в коде расширения:\
+  \ Error: не дождались: предпросмотр региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-region-rect.mjs:88:19)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр региона\n\
+  E   AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+  \ региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-region-rect.mjs:88:19)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр региона\n\
+  E   AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+  \ региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+  \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:64:19)\n\
+  \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+  \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+  /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+  \ AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр региона\n\
+  =========================== short test summary info ============================\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_region_is_drawn_as_a_rectangle\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_clicking_a_block_selects_the_whole_block\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_agent_can_press_an_option_that_is_not_a_field\n\
+  3 failed, 17 passed in 101.99s (0:01:41)"
 passability: 'Проходимость доказана в рабочем дереве задачи: после написания расширения
   тот же файл оракула проходит целиком — `python3 -m pytest tests/oracle/test_satoi_oracle.py
   -q --tb=line -x` → `14 passed`, код возврата 0. Красный прогон снят на чистой основной
@@ -48,7 +75,14 @@ passability: 'Проходимость доказана в рабочем дер
   рабочее автозаполнение, визуализация действий). Оракул расширен тремя проверками
   и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi-assistant.py
   -q --tb=line --no-header` → `3 failed, 14 passed`, код возврата 1. Проходимость
-  доказывается после правок тем же прогоном: все 17 проверок проходят.'
+  доказывается после правок тем же прогоном: все 17 проверок проходят.
+
+
+  Третий круг — регион прямоугольником и выбор варианта ответа. Оракул расширен тремя
+  проверками и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi_oracle.py
+  -q --tb=line --no-header` → `3 failed, 17 passed`, код возврата 1 (три новые проверки
+  падают: «не дождались предпросмотр региона»). Проходимость доказывается после правок
+  тем же прогоном: все 20 проверок проходят.'
 records:
 - id: OR-001
   red_output: "F\n=================================== FAILURES ===================================\n\
@@ -97,3 +131,37 @@ records:
     тремя проверками и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi-assistant.py
     -q --tb=line --no-header` → `3 failed, 14 passed`, код возврата 1. Проходимость
     доказывается после правок тем же прогоном: все 17 проверок проходят.'
+- id: OR-003
+  red_output: ".................FFF                                              \
+    \       [100%]\n=================================== FAILURES ===================================\n\
+    E   AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+    \ региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-region-rect.mjs:88:19)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+    \ региона\nE   AssertionError: ошибка в коде расширения: Error: не дождались:\
+    \ предпросмотр региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-region-rect.mjs:88:19)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+    \ региона\nE   AssertionError: ошибка в коде расширения: Error: не дождались:\
+    \ предпросмотр региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:64:19)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37:\
+    \ AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+    \ региона\n=========================== short test summary info ============================\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_region_is_drawn_as_a_rectangle\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_clicking_a_block_selects_the_whole_block\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_agent_can_press_an_option_that_is_not_a_field\n\
+    3 failed, 17 passed in 101.99s (0:01:41)"
+  passability: 'Третий круг — регион прямоугольником и выбор варианта ответа. Оракул
+    расширен тремя проверками и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi_oracle.py
+    -q --tb=line --no-header` → `3 failed, 17 passed`, код возврата 1 (три новые проверки
+    падают: «не дождались предпросмотр региона»). Проходимость доказывается после
+    правок тем же прогоном: все 20 проверок проходят.'

@@ -1,0 +1,19 @@
+- id: UT-201
+  layer: unit
+  covers:
+  - ASSUMED-7
+  file: tests/unit/test_region.py
+  fn: test_old_circle_region_still_works
+- id: UT-202
+  layer: unit
+  covers:
+  - ASSUMED-8
+  file: tests/unit/test_autofill_plan.py
+  fn: test_option_that_is_not_a_field_is_clicked
+- id: UT-203
+  layer: unit
+  covers:
+  - ASSUMED-8
+  - R14
+  file: tests/unit/test_autofill_plan.py
+  fn: test_text_field_is_still_filled

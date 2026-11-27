@@ -12,6 +12,29 @@ import { isWithinRegion } from "./region.js";
 /** Поля, в которые имеет смысл вводить значение. */
 const EDITABLE_TAGS = ["input", "textarea", "select"];
 
+/** Типы полей, куда писать нельзя: их выбирают, а не заполняют. */
+const CHOICE_TYPES = [
+  "radio",
+  "checkbox",
+  "button",
+  "submit",
+  "reset",
+  "image",
+  "file",
+];
+
+/**
+ * Можно ли в это поле вводить значение.
+ * Вариант ответа (радиокнопка, флажок) выбирают, а не заполняют.
+ */
+export function isEditableField(field) {
+  if (!field || !EDITABLE_TAGS.includes(field.tag)) {
+    return false;
+  }
+  const type = String(field.type ?? "").toLowerCase();
+  return !CHOICE_TYPES.includes(type);
+}
+
 /** Слова, по которым видно, что речь о поле, а не о его названии. */
 const FIELD_WORDS = /поле|поля|field|fields|input|ввод|кнопк|button/i;
 
@@ -114,7 +137,15 @@ export function planActions({ actions = [], fields = [], region = null }) {
       rejected.push({ action, reason: "outside_region" });
       continue;
     }
-    const type = action.type === "click" ? "click" : "fill";
+    const requested = String(action?.type ?? "fill");
+    let type;
+    if (requested === "click" || requested === "choose") {
+      type = "click";
+    } else {
+      // «Заполнить» поле, в которое писать нельзя, — это выбор варианта:
+      // так агенту отвечают на тест с радиокнопками.
+      type = isEditableField(field) ? "fill" : "click";
+    }
     apply.push({
       selector: field.selector,
       type,

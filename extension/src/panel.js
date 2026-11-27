@@ -14,6 +14,7 @@ import { createTranslator, loadMessages, normalizeLocale } from "./locale.js";
 import { createLogo } from "./logos.js";
 import { renderMarkdown } from "./markdown.js";
 import { maskKey, normalizeBinding, validateBinding } from "./models.js";
+import { normalizeRegion } from "./region.js";
 import {
   applyFieldActions,
   clearRegion,
@@ -105,7 +106,6 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("setting-web-search-hint").textContent = t("webSearchHint");
     el("setting-autofill-label").textContent = t("autofillLabel");
     el("setting-autofill-hint").textContent = t("autofillHint");
-    el("setting-region-radius-label").textContent = t("regionRadiusLabel");
     el("setting-language-label").textContent = t("languageLabel");
     el("setting-theme-label").textContent = t("themeLabel");
     el("setting-search-endpoint-label").textContent = t("searchEndpointLabel");
@@ -255,7 +255,6 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("setting-send-images").checked = state.settings.sendImages;
     el("setting-web-search").checked = state.settings.webSearch;
     el("setting-autofill").checked = state.settings.autofill;
-    el("setting-region-radius").value = String(state.settings.regionRadius);
     el("setting-language").value = state.settings.locale;
     el("setting-theme").value = state.settings.theme;
     el("setting-search-endpoint").value = state.settings.searchEndpoint;
@@ -278,7 +277,8 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       status.textContent = state.t("regionSelected", {
         x: Math.round(state.region.x),
         y: Math.round(state.region.y),
-        radius: state.region.radius,
+        width: Math.round(state.region.width),
+        height: Math.round(state.region.height),
       });
     } else {
       status.textContent = "";
@@ -559,11 +559,9 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     await persist();
   }
 
-  /** Включить выбор региона и дождаться клика по странице. */
+  /** Включить выбор региона и дождаться, пока пользователь его нарисует. */
   async function selectRegion() {
-    const started = await runOnPage(startRegionPicker, [
-      state.settings.regionRadius,
-    ]);
+    const started = await runOnPage(startRegionPicker);
     if (!started) {
       return;
     }
@@ -571,7 +569,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       await new Promise((resolve) => setTimeout(resolve, 400));
       const region = await runOnPage(readRegion);
       if (region) {
-        state.region = { ...region, radius: state.settings.regionRadius };
+        state.region = normalizeRegion(region);
         renderRegion();
         await persist();
         return;
@@ -676,7 +674,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     state.activeModelId = await store.loadActiveModelId();
     state.conversations = await store.loadConversations();
     state.activeConversationId = await store.loadActiveConversationId();
-    state.region = await store.loadRegion();
+    state.region = normalizeRegion(await store.loadRegion());
   }
 
   // === события ===============================================================
@@ -722,9 +720,6 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     );
     el("setting-autofill").addEventListener("change", (event) =>
       updateSettings({ autofill: event.target.checked }),
-    );
-    el("setting-region-radius").addEventListener("change", (event) =>
-      updateSettings({ regionRadius: Number(event.target.value) }),
     );
     el("setting-language").addEventListener("change", (event) =>
       changeLocale(event.target.value),

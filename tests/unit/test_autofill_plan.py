@@ -49,3 +49,16 @@ def test_field_is_found_by_its_number(js):
     assert report["matchByIndexAlone"] == "0"
     assert report["matchByIndexOutOfRange"] is None
     assert report["matchByIndexWithoutWord"] is None
+
+
+def test_option_that_is_not_a_field_is_clicked(js):
+    report = js(MODULE, "run")
+    assert report["choicePlan"]["apply"][0]["type"] == "click"
+    assert report["radioPlan"]["apply"][0]["type"] == "click"
+    assert report["choosePlan"]["apply"][0]["type"] == "click"
+
+
+def test_text_field_is_still_filled(js):
+    report = js(MODULE, "run")
+    assert report["editablePlan"]["apply"][0]["type"] == "fill"
+    assert report["editablePlan"]["apply"][0]["value"] == "a@b.c"

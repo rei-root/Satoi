@@ -1,16 +1,52 @@
 /**
- * Регион, внутри которого ассистент вправе нажимать и заполнять поля.
+ * Регион, внутри которого ассистент вправе действовать.
  *
- * Регион — круг: центр в координатах страницы и радиус в пикселях.
- * Координаты страницы, а не экрана: при прокрутке регион остаётся на месте.
+ * Регион — прямоугольник в координатах страницы: левый верхний угол и
+ * размер. Его рисует пользователь: зажал мышь и потянул. Клик без
+ * перетаскивания выбирает целый блок страницы под курсором.
+ *
+ * Прежний формат — круг с центром и радиусом — тоже понимается: сохранённые
+ * регионы старой версии продолжают работать.
  */
 
-/** Собрать регион из центра и радиуса. */
-export function createRegion({ x, y, radius }) {
+/** Собрать прямоугольный регион. */
+export function createRegion({ x, y, width, height }) {
   return {
     x: Number(x) || 0,
     y: Number(y) || 0,
-    radius: Number(radius) || 0,
+    width: Number(width) || 0,
+    height: Number(height) || 0,
+  };
+}
+
+/** Привести регион к единому виду. Старый круг — во вписанный квадрат. */
+export function normalizeRegion(region) {
+  if (!region || typeof region !== "object") {
+    return null;
+  }
+  const width = Number(region.width);
+  const height = Number(region.height);
+  if (Number.isFinite(width) && Number.isFinite(height)) {
+    if (!(width > 0) || !(height > 0)) {
+      return null;
+    }
+    return {
+      x: Number(region.x) || 0,
+      y: Number(region.y) || 0,
+      width,
+      height,
+    };
+  }
+  const radius = Number(region.radius);
+  if (!Number.isFinite(radius) || radius <= 0) {
+    return null;
+  }
+  // Круг превращается в вписанный квадрат: он не выходит за прежний круг.
+  return {
+    x: Number(region.x) || 0,
+    y: Number(region.y) || 0,
+    width: radius,
+    height: radius,
   };
 }
 
@@ -19,20 +55,40 @@ export function isWithinRegion(region, point) {
   if (!region || !point) {
     return false;
   }
+  const px = Number(point.x);
+  const py = Number(point.y);
+  if (!Number.isFinite(px) || !Number.isFinite(py)) {
+    return false;
+  }
+  const width = Number(region.width);
+  const height = Number(region.height);
+  if (Number.isFinite(width) && Number.isFinite(height)) {
+    if (!(width > 0) || !(height > 0)) {
+      return false;
+    }
+    const left = Number(region.x);
+    const top = Number(region.y);
+    return px >= left && px <= left + width && py >= top && py <= top + height;
+  }
   const radius = Number(region.radius);
   if (!Number.isFinite(radius) || radius <= 0) {
     return false;
   }
-  const dx = Number(point.x) - Number(region.x);
-  const dy = Number(point.y) - Number(region.y);
-  if (!Number.isFinite(dx) || !Number.isFinite(dy)) {
-    return false;
-  }
-  return Math.hypot(dx, dy) <= radius;
+  return Math.hypot(px - Number(region.x), py - Number(region.y)) <= radius;
 }
 
 /** Прямоугольник, который занимает регион — для показа на странице. */
 export function regionBounds(region) {
+  const width = Number(region?.width);
+  const height = Number(region?.height);
+  if (Number.isFinite(width) && Number.isFinite(height)) {
+    return {
+      left: Number(region?.x || 0),
+      top: Number(region?.y || 0),
+      width,
+      height,
+    };
+  }
   const radius = Number(region?.radius) || 0;
   return {
     left: Number(region?.x || 0) - radius,
@@ -41,3 +97,4 @@ export function regionBounds(region) {
     height: radius * 2,
   };
 }
+

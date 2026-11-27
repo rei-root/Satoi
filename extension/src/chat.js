@@ -14,12 +14,16 @@ import { parseJsonSafe } from "./util.js";
 
 /** Как ассистент оформляет действия над страницей. */
 const ACTIONS_FORMAT = [
-  'Return actions as a fenced JSON block:',
-  '```json',
+  "If the page needs you to answer or press something, return the actions as a fenced JSON block:",
+  "```json",
   '{"actions": [{"type": "fill", "target": "Email", "value": "user@example.com"}]}',
   "```",
-  "Types: fill (write a value into a field) and click (press a button).",
-  "Target is the visible name of the field, as the user would call it.",
+  "Types:",
+  '- fill — write the value into a text field;',
+  '- click — press a button or a link;',
+  '- choose — select an option (radio button, checkbox, list item) by its visible name.',
+  "Target is the visible name of the element, as the user would call it.",
+  "Only act inside the region the user selected.",
 ].join(" ");
 
 /**

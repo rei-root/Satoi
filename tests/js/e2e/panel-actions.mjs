@@ -73,13 +73,19 @@ export async function run() {
   await env.panel.updateSettings({ autofill: true, regionRadius: 60 });
 
   const picking = env.panel.selectRegion();
-  const catcher = await waitFor(
-    () => document.getElementById("satoi-region-catcher"),
-    { label: "слой выбора региона" },
-  );
-  catcher.dispatchEvent(
-    new window.MouseEvent("click", { clientX: 100, clientY: 100, bubbles: true }),
-  );
+  await waitFor(() => document.getElementById("satoi-region-preview"), {
+    label: "предпросмотр региона",
+  });
+  for (const type of ["mousedown", "mousemove", "mouseup"]) {
+    document.getElementById("email").dispatchEvent(
+      new window.MouseEvent(type, {
+        clientX: type === "mousedown" ? 50 : 400,
+        clientY: type === "mousedown" ? 50 : 400,
+        button: 0,
+        bubbles: true,
+      }),
+    );
+  }
   await picking;
 
   document.getElementById("composer-input").value = "Заполни и найди";

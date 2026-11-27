@@ -138,9 +138,33 @@ export function collectPageContext(doc = globalThis.document) {
 /**
  * Собрать поля и кнопки страницы с их положением в координатах страницы.
  * Положение нужно, чтобы решить, попадает ли поле в разрешённый регион.
+ *
+ * Собираются не только поля ввода: варианты ответа на странице — это часто
+ * не `<input type=radio>`, а своя кнопка с ролью. Такие элементы тоже
+ * попадают в список, иначе агент не найдёт, куда нажать.
  */
 export function collectFields(doc = globalThis.document) {
-  const actionable = "input, textarea, select, button, a[href], [contenteditable]";
+  const actionable = [
+    "input",
+    "textarea",
+    "select",
+    "button",
+    "a[href]",
+    "[contenteditable]",
+    "[role=button]",
+    "[role=radio]",
+    "[role=checkbox]",
+    "[role=option]",
+    "[role=switch]",
+    "[role=tab]",
+    "[role=menuitem]",
+    "[role=link]",
+    "[role=treeitem]",
+    "label",
+    "summary",
+    "[onclick]",
+    "[tabindex]:not([tabindex='-1'])",
+  ].join(", ");
 
   function escapeIdentifier(value) {
     return String(value).replace(/([^a-zA-Z0-9_-])/g, "\\$1");
@@ -170,17 +194,39 @@ export function collectFields(doc = globalThis.document) {
     return parts.join(" > ");
   }
 
+  /** Текст ближайшего короткого предка: строка с названием варианта. */
+  function contextText(element, limit = 120) {
+    let node = element.parentElement;
+    while (node) {
+      const text = (node.textContent || "").trim();
+      if (text && text.length <= limit) {
+        return text;
+      }
+      node = node.parentElement;
+    }
+    return "";
+  }
+
   function labels(element) {
     const parts = [];
     // Подписи одного поля часто повторяются («email» в name и в id) —
     // повтор в названии поля виден пользователю и мешает узнать поле.
-    const push = (value) => {
+    const push = (value, limit = 200) => {
       const text = String(value ?? "").trim();
-      if (!text) {
+      if (!text || text.length > limit) {
         return;
       }
       const key = text.toLowerCase();
-      if (parts.some((item) => item.toLowerCase() === key)) {
+      // Повтор убираем и вхождением: «Email» и «Email Отправить» — одно и
+      // то же поле, показывать надо подпись, а не оба текста.
+      if (
+        parts.some(
+          (item) =>
+            item.toLowerCase() === key ||
+            item.toLowerCase().includes(key) ||
+            key.includes(item.toLowerCase()),
+        )
+      ) {
         return;
       }
       parts.push(text);
@@ -193,14 +239,16 @@ export function collectFields(doc = globalThis.document) {
         push(label.textContent || "");
       }
     }
+    push(element.textContent || "", 80);
+    push(contextText(element));
     push(attribute("placeholder"));
     push(attribute("name"));
     push(attribute("id"));
-    push(element.textContent || "");
     return parts.join(" ").replace(/\s+/g, " ").trim();
   }
 
   const fields = [];
+  const seen = new Set();
   const elements = [...(doc?.querySelectorAll?.(actionable) ?? [])];
   elements.forEach((element, index) => {
     const rect = element.getBoundingClientRect?.() ?? {
@@ -211,14 +259,18 @@ export function collectFields(doc = globalThis.document) {
     };
     const scrollX = doc?.defaultView?.scrollX ?? 0;
     const scrollY = doc?.defaultView?.scrollY ?? 0;
-    fields.push({
+    const field = {
       id: String(index),
       selector: cssPath(element),
       label: labels(element),
       tag: element.tagName.toLowerCase(),
+      type: element.getAttribute?.("type") || "",
+      role: element.getAttribute?.("role") || "",
       x: rect.left + rect.width / 2 + scrollX,
       y: rect.top + rect.height / 2 + scrollY,
-    });
+    };
+    fields.push(field);
+    seen.add(element);
   });
   return fields;
 }
@@ -275,64 +327,197 @@ export function applyFieldActions(plan = [], doc = globalThis.document) {
 }
 
 /**
- * Включить выбор региона: страница перехватывает следующий клик и запоминает
- * его как центр региона.
+ * Включить выбор региона.
+ *
+ * Пользователь рисует прямоугольник: зажал мышь и потянул. Клик без
+ * перетаскивания выбирает целый блок страницы под курсором.
+ *
+ * Слой только показывает рамку и ничего не перехватывает: события слушаются
+ * на документе, поэтому под курсором остаётся настоящий элемент страницы —
+ * по нему и определяется блок.
  */
-export function startRegionPicker(radius = 400, doc = globalThis.document) {
+export function startRegionPicker(doc = globalThis.document) {
   const view = doc?.defaultView ?? globalThis;
-  const previous = doc?.getElementById?.("satoi-region-catcher");
-  previous?.remove();
+  doc?.getElementById?.("satoi-region-preview")?.remove();
+  doc?.getElementById?.("satoi-region-overlay")?.remove();
 
-  const catcher = doc.createElement("div");
-  catcher.id = "satoi-region-catcher";
-  catcher.style.position = "fixed";
-  catcher.style.inset = "0";
-  catcher.style.zIndex = "2147483647";
-  catcher.style.cursor = "crosshair";
-  catcher.style.background = "rgba(80, 140, 255, 0.08)";
-  doc.body.appendChild(catcher);
+  const preview = doc.createElement("div");
+  preview.id = "satoi-region-preview";
+  preview.style.position = "fixed";
+  preview.style.pointerEvents = "none";
+  preview.style.border = "1px dashed rgba(80, 140, 255, 0.9)";
+  preview.style.background = "rgba(80, 140, 255, 0.08)";
+  preview.style.zIndex = "2147483647";
+  preview.style.display = "none";
+  doc.body.appendChild(preview);
 
-  catcher.addEventListener(
-    "click",
-    (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const view = doc.defaultView ?? globalThis;
-      const x = event.clientX + (view.scrollX ?? 0);
-      const y = event.clientY + (view.scrollY ?? 0);
-      const center = { x, y };
-      catcher.remove();
-      view.__satoiRegion = { ...center, radius: Number(radius) || 0 };
-      const overlay = doc.createElement("div");
-      overlay.id = "satoi-region-overlay";
-      overlay.style.position = "fixed";
-      overlay.style.left = `${center.x - radius}px`;
-      overlay.style.top = `${center.y - radius}px`;
-      overlay.style.width = `${radius * 2}px`;
-      overlay.style.height = `${radius * 2}px`;
-      overlay.style.border = "2px dashed rgba(80, 140, 255, 0.9)";
-      overlay.style.borderRadius = "50%";
-      overlay.style.pointerEvents = "none";
-      overlay.style.zIndex = "2147483646";
-      doc.body.appendChild(overlay);
-    },
-    true,
-  );
+  const overlay = doc.createElement("div");
+  overlay.id = "satoi-region-overlay";
+  overlay.style.position = "fixed";
+  overlay.style.pointerEvents = "none";
+  overlay.style.border = "2px dashed rgba(80, 140, 255, 0.9)";
+  overlay.style.zIndex = "2147483646";
+  overlay.style.display = "none";
+  doc.body.appendChild(overlay);
+
+  let start = null;
+
+  const updatePreview = (clientX, clientY) => {
+    if (!start) {
+      return;
+    }
+    preview.style.left = `${Math.min(start.clientX, clientX)}px`;
+    preview.style.top = `${Math.min(start.clientY, clientY)}px`;
+    preview.style.width = `${Math.abs(clientX - start.clientX)}px`;
+    preview.style.height = `${Math.abs(clientY - start.clientY)}px`;
+  };
+
+  const onDown = (event) => {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    start = {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      x: event.clientX + (view.scrollX ?? 0),
+      y: event.clientY + (view.scrollY ?? 0),
+      target: event.target,
+    };
+    preview.style.display = "block";
+    updatePreview(event.clientX, event.clientY);
+  };
+
+  const onMove = (event) => {
+    if (!start) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    updatePreview(event.clientX, event.clientY);
+  };
+
+  const onUp = (event) => {
+    if (!start) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    let region = null;
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+      region = blockRegion(doc, start.target);
+    } else {
+      region = {
+        x: Math.min(start.x, start.x + dx),
+        y: Math.min(start.y, start.y + dy),
+        width: Math.abs(dx),
+        height: Math.abs(dy),
+      };
+    }
+    preview.style.display = "none";
+    drawRegion(overlay, region, view);
+    view.__satoiRegion = region;
+    start = null;
+    doc.removeEventListener("mousedown", onDown, true);
+    doc.removeEventListener("mousemove", onMove, true);
+    doc.removeEventListener("mouseup", onUp, true);
+  };
+
+  doc.addEventListener("mousedown", onDown, true);
+  doc.addEventListener("mousemove", onMove, true);
+  doc.addEventListener("mouseup", onUp, true);
   return true;
 }
 
-/** Прочитанный регион — центр и радиус, либо `null`. */
+/** Блоки страницы, которые можно выбрать целиком. */
+const BLOCK_SELECTOR = [
+  "article",
+  "section",
+  "main",
+  "aside",
+  "header",
+  "footer",
+  "nav",
+  "form",
+  "table",
+  "fieldset",
+  "blockquote",
+  "figure",
+  "dialog",
+  "ul",
+  "ol",
+  "[role=region]",
+  "[role=group]",
+  "[role=radiogroup]",
+  "[role=list]",
+  "[role=dialog]",
+].join(", ");
+
+/** Прямоугольник элемента в координатах страницы. */
+function boxOf(doc, element) {
+  const rect = element?.getBoundingClientRect?.() ?? {
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+  };
+  const view = doc?.defaultView ?? globalThis;
+  return {
+    x: rect.left + (view.scrollX ?? 0),
+    y: rect.top + (view.scrollY ?? 0),
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
+/** Блок страницы под курсором: ближайший контейнер со своим смыслом. */
+function blockRegion(doc, target) {
+  let node = target;
+  while (node && node.nodeType === 1) {
+    if (node.matches?.(BLOCK_SELECTOR)) {
+      return boxOf(doc, node);
+    }
+    node = node.parentElement;
+  }
+  return target ? boxOf(doc, target) : null;
+}
+
+/** Показать рамку выбранного региона. */
+function drawRegion(overlay, region, view) {
+  if (!region) {
+    overlay.style.display = "none";
+    return;
+  }
+  overlay.style.display = "block";
+  overlay.style.left = `${region.x - (view.scrollX ?? 0)}px`;
+  overlay.style.top = `${region.y - (view.scrollY ?? 0)}px`;
+  overlay.style.width = `${region.width}px`;
+  overlay.style.height = `${region.height}px`;
+}
+
+/** Прочитанный регион — прямоугольник, либо `null`. */
 export function readRegion(doc = globalThis.document) {
   const view = doc?.defaultView ?? globalThis;
   const region = view.__satoiRegion;
-  return region ? { x: region.x, y: region.y, radius: region.radius } : null;
+  if (!region) {
+    return null;
+  }
+  return {
+    x: Number(region.x) || 0,
+    y: Number(region.y) || 0,
+    width: Number(region.width) || 0,
+    height: Number(region.height) || 0,
+  };
 }
 
 /** Снять регион и убрать его с страницы. */
 export function clearRegion(doc = globalThis.document) {
   const view = doc?.defaultView ?? globalThis;
   view.__satoiRegion = null;
-  doc?.getElementById?.("satoi-region-catcher")?.remove();
+  doc?.getElementById?.("satoi-region-preview")?.remove();
   doc?.getElementById?.("satoi-region-overlay")?.remove();
   return true;
 }

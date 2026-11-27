@@ -140,7 +140,7 @@
     "description": "Explanation of the region limitation."
   },
   "regionSelected": {
-    "message": "Регион выбран: центр {{x}}, {{y}}, радиус {{radius}} пикс.",
+    "message": "Регион выбран: {{width}}×{{height}} пикс. от {{x}}, {{y}}",
     "description": "Status of the selected region."
   },
   "summarizeButton": {
@@ -202,10 +202,6 @@
   "autofillHint": {
     "message": "Нажатия и заполнение происходят только внутри выбранного региона.",
     "description": "Explanation of the auto-fill toggle."
-  },
-  "regionRadiusLabel": {
-    "message": "Радиус региона (пикс.)",
-    "description": "Settings field: region radius."
   },
   "languageLabel": {
     "message": "Язык",

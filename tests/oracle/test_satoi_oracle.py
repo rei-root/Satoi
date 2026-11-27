@@ -192,3 +192,29 @@ def test_agent_actions_are_visible_and_commands_are_not():
     )
     assert report["withRegion"]["filled"] == "user@example.com"
     assert report["withoutRegion"]["filled"] == ""
+
+
+def test_region_is_drawn_as_a_rectangle():
+    report = call_js("tests/js/e2e/panel-region-rect.mjs", "run")
+    drawn = report["drawn"]["region"]
+    assert drawn["x"] == 100
+    assert drawn["y"] == 100
+    assert drawn["width"] == 300
+    assert drawn["height"] == 200
+    assert "300" in report["drawn"]["status"]
+
+
+def test_clicking_a_block_selects_the_whole_block():
+    report = call_js("tests/js/e2e/panel-region-rect.mjs", "run")
+    picked = report["picked"]["region"]
+    assert picked["width"] == 500
+    assert picked["height"] == 300
+    assert picked["x"] == 40
+    assert picked["y"] == 60
+
+
+def test_agent_can_press_an_option_that_is_not_a_field():
+    report = call_js("tests/js/e2e/panel-option.mjs", "run")
+    assert report["clicks"] == 1
+    assert any("Clicked" in item for item in report["activities"])
+    assert "```" not in report["body"]

@@ -6,17 +6,13 @@ import {
   normalizeLocale,
   substitute,
 } from "../../../extension/src/locale.js";
-import { normalizeSettings, REGION_RADIUS_MAX, REGION_RADIUS_MIN } from "../../../extension/src/settings.js";
+import { normalizeSettings } from "../../../extension/src/settings.js";
 import { normalizeTheme, resolveTheme } from "../../../extension/src/theme.js";
 
 export async function run() {
   return {
     localeFallback: await localeFallback(),
     defaults: normalizeSettings({}),
-    radiusTooSmall: normalizeSettings({ regionRadius: 5 }).regionRadius,
-    radiusTooBig: normalizeSettings({ regionRadius: 99999 }).regionRadius,
-    radiusNotNumber: normalizeSettings({ regionRadius: "много" }).regionRadius,
-    radiusBounds: { min: REGION_RADIUS_MIN, max: REGION_RADIUS_MAX },
     themes: {
       autoDark: resolveTheme("auto", true),
       autoLight: resolveTheme("auto", false),

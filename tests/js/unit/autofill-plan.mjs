@@ -46,5 +46,33 @@ export function run() {
     matchByIndexAlone: matchFieldByIndex(FIELDS, "поле 1")?.id,
     matchByIndexOutOfRange: matchFieldByIndex(FIELDS, "поле 9") ?? null,
     matchByIndexWithoutWord: matchFieldByIndex(FIELDS, "7") ?? null,
+    choicePlan: planActions({
+      actions: [{ type: "fill", target: "Вариант", value: "Да" }],
+      fields: [
+        { id: "0", selector: "#opt", label: "Вариант", tag: "div", type: "", role: "radio", x: 100, y: 100 },
+      ],
+      region,
+    }),
+    radioPlan: planActions({
+      actions: [{ type: "fill", target: "Ответ", value: "Да" }],
+      fields: [
+        { id: "1", selector: "#r", label: "Ответ", tag: "input", type: "radio", role: "", x: 100, y: 100 },
+      ],
+      region,
+    }),
+    choosePlan: planActions({
+      actions: [{ type: "choose", target: "Ответ", value: "Да" }],
+      fields: [
+        { id: "1", selector: "#r", label: "Ответ", tag: "input", type: "radio", role: "", x: 100, y: 100 },
+      ],
+      region,
+    }),
+    editablePlan: planActions({
+      actions: [{ type: "fill", target: "Email", value: "a@b.c" }],
+      fields: [
+        { id: "2", selector: "#email", label: "Email", tag: "input", type: "text", role: "", x: 100, y: 100 },
+      ],
+      region,
+    }),
   };
 }

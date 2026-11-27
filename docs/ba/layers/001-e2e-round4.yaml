@@ -1,0 +1,25 @@
+- id: E2E-201
+  layer: e2e
+  covers:
+  - ASSUMED-7
+  file: tests/e2e/test_panel_region_rect.py
+  fn: test_region_is_drawn_by_dragging
+- id: E2E-202
+  layer: e2e
+  covers:
+  - ASSUMED-7
+  file: tests/e2e/test_panel_region_rect.py
+  fn: test_clicking_selects_the_whole_block
+- id: E2E-203
+  layer: e2e
+  covers:
+  - ASSUMED-8
+  file: tests/e2e/test_panel_option.py
+  fn: test_option_is_pressed
+- id: E2E-204
+  layer: e2e
+  covers:
+  - ASSUMED-8
+  - ASSUMED-5
+  file: tests/e2e/test_panel_option.py
+  fn: test_press_is_visible_and_technical_block_is_not

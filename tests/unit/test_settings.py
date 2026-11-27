@@ -16,9 +16,7 @@ def test_settings_default_to_nothing_leaving_the_machine(js):
 
 def test_region_radius_is_clamped(js):
     report = js(MODULE, "run")
-    assert report["radiusTooSmall"] == report["radiusBounds"]["min"]
-    assert report["radiusTooBig"] == report["radiusBounds"]["max"]
-    assert report["radiusNotNumber"] == report["defaults"]["regionRadius"]
+    assert "regionRadius" not in report["defaults"]
 
 
 def test_theme_follows_browser_until_forced(js):

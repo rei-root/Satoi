@@ -1,0 +1,48 @@
+# Изучение документации для фазы «код», третий круг (регион прямоугольником
+# и выбор варианта ответа).
+
+- id: SRC-14
+  phase: код
+  kind: api
+  title: "MDN — события указателя и мыши в веб-странице"
+  url: https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
+  version: "Firefox 160"
+  currency_evidence: "MDN, страница обновлена 27.08.2026; в Firefox 160 события mousedown/mousemove/mouseup с полями clientX/clientY и pageX/pageY поддерживаются в стандартном виде"
+  topics:
+    - "mousedown/mousemove/mouseup: координаты и кнопка"
+    - "clientX/clientY — координаты относительно окна, pageX/pageY — относительно документа"
+    - "события на документе в фазе захвата (capture)"
+  findings: >-
+    Регион рисуется так же, как выделяют область на скриншоте: нажали, потянули,
+    отпустили. Рамка рисуется в координатах окна (position: fixed), а сам
+    регион хранится в координатах страницы (clientX + scrollX), чтобы он не
+    «уезжал» при прокрутке. События слушаются на документе в фазе захвата, а
+    слой только показывает рамку и не перехватывает события (pointer-events: none)
+    — поэтому под курсором остаётся настоящий элемент страницы, и по нему
+    определяется блок для выбора целиком.
+  deprecated_apis: []
+  applies_to:
+    - package: pytest
+      version: "9.1"
+
+- id: SRC-15
+  phase: код
+  kind: api
+  title: "MDN — ARIA: role, как элемент называется и что он делает"
+  url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles
+  version: "Firefox 160"
+  currency_evidence: "MDN, страница обновлена 2026; роли radio/checkbox/option/button используются на страницах с вариантами ответа"
+  topics:
+    - "role=radio, role=checkbox, role=option — варианты ответа"
+    - "aria-label — как элемент назван для человека"
+    - "label[for] — подпись поля ввода"
+  findings: >-
+    Вариант ответа на странице часто сделан не полем ввода, а своей кнопкой с
+    ролью (role=radio, role=checkbox, role=option). Раньше расширение собирало
+    только input/textarea/select/button, и такой вариант в список не попадал:
+    агент писал «не нашёл поле». Теперь собираются и элементы с ролями, и их
+    названия (aria-label, подпись label, собственный текст, текст ближайшего
+    короткого контейнера), а действие «заполнить» для элемента, в который
+    писать нельзя, выполняется как нажатие.
+  deprecated_apis: []
+  applies_to: []

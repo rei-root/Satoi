@@ -33,3 +33,31 @@
     визуализация действий). Оракул расширен тремя проверками и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi-assistant.py
     -q --tb=line --no-header` → `3 failed, 14 passed`, код возврата 1. Проходимость доказывается после правок тем же прогоном:
     все 17 проверок проходят.'
+- id: OR-003
+  red_output: ".................FFF                                                     [100%]\n===================================\
+    \ FAILURES ===================================\nE   AssertionError: ошибка в коде расширения: Error: не дождались: предпросмотр\
+    \ региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-region-rect.mjs:88:19)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37: AssertionError: ошибка\
+    \ в коде расширения: Error: не дождались: предпросмотр региона\nE   AssertionError: ошибка в коде расширения: Error: не\
+    \ дождались: предпросмотр региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-region-rect.mjs:88:19)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37: AssertionError: ошибка\
+    \ в коде расширения: Error: не дождались: предпросмотр региона\nE   AssertionError: ошибка в коде расширения: Error: не\
+    \ дождались: предпросмотр региона\n        at waitFor (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/helpers.mjs:87:13)\n\
+    \        at async run (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/e2e/panel-option.mjs:64:19)\n\
+    \        at async main (file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:73:20)\n\
+    \        at async file:///home/sato/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/js/bridge.mjs:83:1\n\
+    /home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:37: AssertionError: ошибка\
+    \ в коде расширения: Error: не дождались: предпросмотр региона\n=========================== short test summary info ============================\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_region_is_drawn_as_a_rectangle\nFAILED tests/oracle/test_satoi_oracle.py::test_clicking_a_block_selects_the_whole_block\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_agent_can_press_an_option_that_is_not_a_field\n3 failed, 17 passed in 101.99s\
+    \ (0:01:41)"
+  passability: 'Третий круг — регион прямоугольником и выбор варианта ответа. Оракул расширен тремя проверками и снят красным
+    на текущем коде: `python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line --no-header` → `3 failed, 17 passed`,
+    код возврата 1 (три новые проверки падают: «не дождались предпросмотр региона»). Проходимость доказывается после правок
+    тем же прогоном: все 20 проверок проходят.'

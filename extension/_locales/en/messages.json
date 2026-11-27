@@ -140,7 +140,7 @@
     "description": "Explanation of the region limitation."
   },
   "regionSelected": {
-    "message": "Region selected: center {{x}}, {{y}}, radius {{radius}} px",
+    "message": "Region selected: {{width}}×{{height}} px from {{x}}, {{y}}",
     "description": "Status of the selected region."
   },
   "summarizeButton": {
@@ -202,10 +202,6 @@
   "autofillHint": {
     "message": "Clicks and fills happen only inside the region you selected.",
     "description": "Explanation of the auto-fill toggle."
-  },
-  "regionRadiusLabel": {
-    "message": "Region radius (px)",
-    "description": "Settings field: region radius."
   },
   "languageLabel": {
     "message": "Language",

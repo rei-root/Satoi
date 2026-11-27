@@ -33,13 +33,13 @@ export async function run() {
   };
 
   const store = createStore(browserApi);
-  await store.saveSettings({ sendPage: true, theme: "dark", regionRadius: 250 });
+  await store.saveSettings({ sendPage: true, theme: "dark" });
   await store.saveModels([
     { id: "m1", name: "Claude", provider: "anthropic", apiKey: "sk-secret" },
   ]);
   await store.saveActiveModelId("m1");
   await store.saveConversations([{ id: "c1", title: "Диалог", messages: [] }]);
-  await store.saveRegion({ x: 10, y: 20, radius: 300 });
+  await store.saveRegion({ x: 10, y: 20, width: 300, height: 200 });
 
   return {
     settings: await store.loadSettings(),
