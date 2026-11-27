@@ -1,5 +1,5 @@
 task_id: 001-satoi-assistant
-ts: '2026-11-27T06:56:27+00:00'
+ts: '2026-11-27T07:26:10+00:00'
 layer1:
   status: pass
   items:
@@ -112,6 +112,7 @@ layer3:
   - E2E-202
   - E2E-203
   - E2E-204
+  - E2E-401
 pytest_result:
   exit_code: 0
   argv:
@@ -229,13 +230,15 @@ pytest_result:
   - tests/integration/test_markdown_render.py::test_table_becomes_a_table
   - tests/integration/test_serialization.py::test_page_functions_survive_serialization
   - tests/integration/test_serialization.py::test_region_picker_completes_with_serialized_functions
+  - tests/unit/test_autofill_plan.py::test_option_is_found_by_its_own_text
+  - tests/e2e/test_panel_option.py::test_plain_option_is_pressed_too
   stdout_tail: '........................................................................
-    [ 67%]
+    [ 66%]
 
-    ..................................                                       [100%]
+    ....................................                                     [100%]
 
-    106 passed in 54.43s
+    108 passed in 63.87s (0:01:03)
 
     '
-  passed: 106
+  passed: 108
 combined: accepted
