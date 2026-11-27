@@ -1,5 +1,5 @@
 task_id: 001-satoi-assistant
-ts: '2026-11-26T20:11:54+00:00'
+ts: '2026-11-27T06:39:36+00:00'
 layer1:
   status: pass
   items:
@@ -108,6 +108,10 @@ layer3:
   - E2E-107
   - E2E-108
   - E2E-109
+  - E2E-201
+  - E2E-202
+  - E2E-203
+  - E2E-204
 pytest_result:
   exit_code: 0
   argv:
@@ -214,13 +218,20 @@ pytest_result:
   - tests/e2e/test_panel_actions.py::test_field_inside_the_region_is_filled
   - tests/e2e/test_panel_actions.py::test_without_a_region_the_field_is_left_alone_and_the_reason_is_shown
   - tests/unit/test_errors.py::test_a_rejected_request_with_images_says_so
+  - tests/unit/test_region.py::test_old_circle_region_still_works
+  - tests/unit/test_autofill_plan.py::test_option_that_is_not_a_field_is_clicked
+  - tests/unit/test_autofill_plan.py::test_text_field_is_still_filled
+  - tests/e2e/test_panel_region_rect.py::test_region_is_drawn_by_dragging
+  - tests/e2e/test_panel_region_rect.py::test_clicking_selects_the_whole_block
+  - tests/e2e/test_panel_option.py::test_option_is_pressed
+  - tests/e2e/test_panel_option.py::test_press_is_visible_and_technical_block_is_not
   stdout_tail: '........................................................................
-    [ 75%]
+    [ 70%]
 
-    .......................                                                  [100%]
+    ..............................                                           [100%]
 
-    95 passed in 44.42s
+    102 passed in 50.52s
 
     '
-  passed: 95
+  passed: 102
 combined: accepted
