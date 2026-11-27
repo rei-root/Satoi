@@ -1,5 +1,5 @@
 task_id: 001-satoi-assistant
-ts: '2026-11-27T06:39:36+00:00'
+ts: '2026-11-27T06:56:27+00:00'
 layer1:
   status: pass
   items:
@@ -225,13 +225,17 @@ pytest_result:
   - tests/e2e/test_panel_region_rect.py::test_clicking_selects_the_whole_block
   - tests/e2e/test_panel_option.py::test_option_is_pressed
   - tests/e2e/test_panel_option.py::test_press_is_visible_and_technical_block_is_not
+  - tests/unit/test_markdown.py::test_table_is_parsed_into_cells
+  - tests/integration/test_markdown_render.py::test_table_becomes_a_table
+  - tests/integration/test_serialization.py::test_page_functions_survive_serialization
+  - tests/integration/test_serialization.py::test_region_picker_completes_with_serialized_functions
   stdout_tail: '........................................................................
-    [ 70%]
+    [ 67%]
 
-    ..............................                                           [100%]
+    ..................................                                       [100%]
 
-    102 passed in 50.52s
+    106 passed in 54.43s
 
     '
-  passed: 102
+  passed: 106
 combined: accepted
