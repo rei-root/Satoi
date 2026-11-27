@@ -17,6 +17,37 @@ const QUOTE = /^\s*>\s?(.*)$/;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/;
 
+/** Разделить строку таблицы на ячейки. */
+function splitRow(line) {
+  const trimmed = String(line ?? "")
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "");
+  return trimmed.split("|").map((cell) => cell.trim());
+}
+
+/** Строка-разделитель таблицы: `| --- | :---: |`. */
+function isDelimiterRow(line) {
+  const cells = splitRow(line);
+  return cells.length > 0 && cells.every((cell) => /^:?-{1,}:?$/.test(cell));
+}
+
+/** Выравнивание колонки по разделителю. */
+function alignmentOf(cell) {
+  const left = cell.startsWith(":");
+  const right = cell.endsWith(":");
+  if (left && right) {
+    return "center";
+  }
+  if (right) {
+    return "right";
+  }
+  if (left) {
+    return "left";
+  }
+  return null;
+}
+
 /** Инлайновые конструкции: порядок важен — жирный раньше курсива. */
 const INLINE = new RegExp(
   [
@@ -58,6 +89,28 @@ export function parseMarkdown(source) {
     if (heading) {
       blocks.push({ type: "heading", level: heading[1].length, text: heading[2].trim() });
       index += 1;
+      continue;
+    }
+
+    // Таблица: строка заголовка, строка разделителя и строки тела.
+    if (
+      line.includes("|") &&
+      index + 1 < lines.length &&
+      isDelimiterRow(lines[index + 1])
+    ) {
+      const header = splitRow(line);
+      const alignments = splitRow(lines[index + 1]).map(alignmentOf);
+      index += 2;
+      const rows = [];
+      while (
+        index < lines.length &&
+        lines[index].trim() !== "" &&
+        lines[index].includes("|")
+      ) {
+        rows.push(splitRow(lines[index]));
+        index += 1;
+      }
+      blocks.push({ type: "table", header, alignments, rows });
       continue;
     }
 
@@ -271,7 +324,44 @@ function renderBlocks(document, parent, blocks) {
     }
     if (block.type === "rule") {
       parent.appendChild(document.createElement("hr"));
+      continue;
     }
+    if (block.type === "table") {
+      const scroll = document.createElement("div");
+      scroll.className = "table-scroll";
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      block.header.forEach((cell, index) => {
+        const cellNode = document.createElement("th");
+        renderInline(document, cellNode, cell);
+        applyAlignment(cellNode, block.alignments[index]);
+        headRow.appendChild(cellNode);
+      });
+      head.appendChild(headRow);
+      table.appendChild(head);
+      const body = document.createElement("tbody");
+      for (const row of block.rows) {
+        const rowNode = document.createElement("tr");
+        row.forEach((cell, index) => {
+          const cellNode = document.createElement("td");
+          renderInline(document, cellNode, cell);
+          applyAlignment(cellNode, block.alignments[index]);
+          rowNode.appendChild(cellNode);
+        });
+        body.appendChild(rowNode);
+      }
+      table.appendChild(body);
+      scroll.appendChild(table);
+      parent.appendChild(scroll);
+    }
+  }
+}
+
+/** Выравнивание ячейки таблицы. */
+function applyAlignment(node, alignment) {
+  if (alignment) {
+    node.style.textAlign = alignment;
   }
 }
 

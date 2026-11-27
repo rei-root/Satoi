@@ -61,3 +61,16 @@
     на текущем коде: `python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line --no-header` → `3 failed, 17 passed`,
     код возврата 1 (три новые проверки падают: «не дождались предпросмотр региона»). Проходимость доказывается после правок
     тем же прогоном: все 20 проверок проходят.'
+- id: OR-004
+  red_output: "....................FF                                                   [100%]\n===================================\
+    \ FAILURES ===================================\nE   AssertionError: assert [] == ['Колонка', 'Отношение']\n      \n  \
+    \    Right contains 2 more items, first extra item: 'Колонка'\n      Use -v to get more diff\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:225:\
+    \ AssertionError: assert [] == ['Колонка', 'Отношение']\nE   AssertionError: assert None == {'x': 10, 'y': 10, 'width':\
+    \ 110, 'height': 80}\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:233:\
+    \ AssertionError: assert None == {'x': 10, 'y': 10, 'width': 110, 'height': 80}\n=========================== short test\
+    \ summary info ============================\nFAILED tests/oracle/test_satoi_oracle.py::test_tables_are_rendered_as_tables\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_page_functions_work_after_serialization\n2 failed, 20 passed in 15.46s"
+  passability: 'Четвёртый круг — регион наконец применяется и таблицы показываются таблицей. Оракул расширен двумя проверками
+    и снят красным на коде, который уже был у владельца: исходники откачены на предыдущий коммит, те же проверки дают `2 failed,
+    20 passed` (таблица не разобрана, выбор региона в сериализованной функции обрывается). После правок тот же прогон даёт
+    `22 passed`.'

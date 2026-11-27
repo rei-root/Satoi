@@ -27,6 +27,11 @@ export function run() {
         "```",
         "",
         "текст с `кодом` и [ссылкой](https://example.com)",
+        "",
+        "| Колонка | Отношение |",
+        "| --- | :---: |",
+        "| соль | гидролиз |",
+        "| NaNO₃ | соль |",
       ].join("\n"),
     ),
   );
@@ -41,5 +46,9 @@ export function run() {
     link: host.querySelector("a")?.getAttribute("href"),
     linkTarget: host.querySelector("a")?.getAttribute("rel"),
     rawHtml: host.innerHTML.includes("**"),
+    headers: [...host.querySelectorAll("th")].map((node) => node.textContent),
+    cells: [...host.querySelectorAll("td")].map((node) => node.textContent),
+    centered: host.querySelectorAll("tbody tr")[0]?.children[1]?.style.textAlign,
+    rawPipes: host.querySelector("table")?.textContent.includes("|"),
   };
 }

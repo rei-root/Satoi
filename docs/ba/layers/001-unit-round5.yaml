@@ -1,0 +1,6 @@
+- id: UT-301
+  layer: unit
+  covers:
+  - ASSUMED-10
+  file: tests/unit/test_markdown.py
+  fn: test_table_is_parsed_into_cells

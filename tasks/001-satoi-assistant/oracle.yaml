@@ -2,8 +2,8 @@ task_id: 001-satoi-assistant
 oracle:
   path: tests/oracle/test_satoi_oracle.py
   command: python3 -m pytest tests/oracle/test_satoi_oracle.py -q --tb=line --no-header
-  sha256: 0dee7862a99e4f72fe001607c2e6818a89f7617368f6207d709590fe81241044
-  recorded_at: '2026-11-27T06:35:57+00:00'
+  sha256: 4650bc7c899f906ac79b1b5c444209332119132d89efbbbf1ffac01b57c88268
+  recorded_at: '2026-11-27T06:53:37+00:00'
 red_output: "F\n=================================== FAILURES ===================================\n\
   E   AssertionError: assert ['extension/m...page.js', ...] == []\n      \n      Left\
   \ contains 9 more items, first extra item: 'extension/manifest.json'\n      Use\
@@ -62,7 +62,18 @@ red_output: "F\n=================================== FAILURES ===================
   FAILED tests/oracle/test_satoi_oracle.py::test_region_is_drawn_as_a_rectangle\n\
   FAILED tests/oracle/test_satoi_oracle.py::test_clicking_a_block_selects_the_whole_block\n\
   FAILED tests/oracle/test_satoi_oracle.py::test_agent_can_press_an_option_that_is_not_a_field\n\
-  3 failed, 17 passed in 101.99s (0:01:41)"
+  3 failed, 17 passed in 101.99s (0:01:41)\n\n....................FF             \
+  \                                      [100%]\n===================================\
+  \ FAILURES ===================================\nE   AssertionError: assert [] ==\
+  \ ['Колонка', 'Отношение']\n      \n      Right contains 2 more items, first extra\
+  \ item: 'Колонка'\n      Use -v to get more diff\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:225:\
+  \ AssertionError: assert [] == ['Колонка', 'Отношение']\nE   AssertionError: assert\
+  \ None == {'x': 10, 'y': 10, 'width': 110, 'height': 80}\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:233:\
+  \ AssertionError: assert None == {'x': 10, 'y': 10, 'width': 110, 'height': 80}\n\
+  =========================== short test summary info ============================\n\
+  FAILED tests/oracle/test_satoi_oracle.py::test_tables_are_rendered_as_tables\nFAILED\
+  \ tests/oracle/test_satoi_oracle.py::test_page_functions_work_after_serialization\n\
+  2 failed, 20 passed in 15.46s"
 passability: 'Проходимость доказана в рабочем дереве задачи: после написания расширения
   тот же файл оракула проходит целиком — `python3 -m pytest tests/oracle/test_satoi_oracle.py
   -q --tb=line -x` → `14 passed`, код возврата 0. Красный прогон снят на чистой основной
@@ -82,7 +93,14 @@ passability: 'Проходимость доказана в рабочем дер
   проверками и снят красным на текущем коде: `python3 -m pytest tests/oracle/test_satoi_oracle.py
   -q --tb=line --no-header` → `3 failed, 17 passed`, код возврата 1 (три новые проверки
   падают: «не дождались предпросмотр региона»). Проходимость доказывается после правок
-  тем же прогоном: все 20 проверок проходят.'
+  тем же прогоном: все 20 проверок проходят.
+
+
+  Четвёртый круг — регион наконец применяется и таблицы показываются таблицей. Оракул
+  расширен двумя проверками и снят красным на коде, который уже был у владельца: исходники
+  откачены на предыдущий коммит, те же проверки дают `2 failed, 20 passed` (таблица
+  не разобрана, выбор региона в сериализованной функции обрывается). После правок
+  тот же прогон даёт `22 passed`.'
 records:
 - id: OR-001
   red_output: "F\n=================================== FAILURES ===================================\n\
@@ -165,3 +183,21 @@ records:
     -q --tb=line --no-header` → `3 failed, 17 passed`, код возврата 1 (три новые проверки
     падают: «не дождались предпросмотр региона»). Проходимость доказывается после
     правок тем же прогоном: все 20 проверок проходят.'
+- id: OR-004
+  red_output: "....................FF                                            \
+    \       [100%]\n=================================== FAILURES ===================================\n\
+    E   AssertionError: assert [] == ['Колонка', 'Отношение']\n      \n      Right\
+    \ contains 2 more items, first extra item: 'Колонка'\n      Use -v to get more\
+    \ diff\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:225:\
+    \ AssertionError: assert [] == ['Колонка', 'Отношение']\nE   AssertionError: assert\
+    \ None == {'x': 10, 'y': 10, 'width': 110, 'height': 80}\n/home/sato/Документы/Satoi/.delta/worktrees/cdmcwv1a0c3g/Satoi/tests/oracle/test_satoi_oracle.py:233:\
+    \ AssertionError: assert None == {'x': 10, 'y': 10, 'width': 110, 'height': 80}\n\
+    =========================== short test summary info ============================\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_tables_are_rendered_as_tables\n\
+    FAILED tests/oracle/test_satoi_oracle.py::test_page_functions_work_after_serialization\n\
+    2 failed, 20 passed in 15.46s"
+  passability: 'Четвёртый круг — регион наконец применяется и таблицы показываются
+    таблицей. Оракул расширен двумя проверками и снят красным на коде, который уже
+    был у владельца: исходники откачены на предыдущий коммит, те же проверки дают
+    `2 failed, 20 passed` (таблица не разобрана, выбор региона в сериализованной функции
+    обрывается). После правок тот же прогон даёт `22 passed`.'

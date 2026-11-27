@@ -218,3 +218,16 @@ def test_agent_can_press_an_option_that_is_not_a_field():
     assert report["clicks"] == 1
     assert any("Clicked" in item for item in report["activities"])
     assert "```" not in report["body"]
+
+
+def test_tables_are_rendered_as_tables():
+    report = call_js("tests/js/integration/markdown-render.mjs", "run")
+    assert report["headers"] == ["Колонка", "Отношение"]
+    assert report["rawPipes"] is False
+
+
+def test_page_functions_work_after_serialization():
+    report = call_js("tests/js/integration/serialization.mjs", "run")
+    for name, result in report["results"].items():
+        assert result["error"] is None, f"{name}: {result['error']}"
+    assert report["after"] == {"x": 10, "y": 10, "width": 110, "height": 80}

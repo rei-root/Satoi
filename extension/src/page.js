@@ -341,6 +341,71 @@ export function startRegionPicker(doc = globalThis.document) {
   doc?.getElementById?.("satoi-region-preview")?.remove();
   doc?.getElementById?.("satoi-region-overlay")?.remove();
 
+  // Блоки страницы, которые можно выбрать целиком.
+  const blockSelector = [
+    "article",
+    "section",
+    "main",
+    "aside",
+    "header",
+    "footer",
+    "nav",
+    "form",
+    "table",
+    "fieldset",
+    "blockquote",
+    "figure",
+    "dialog",
+    "ul",
+    "ol",
+    "[role=region]",
+    "[role=group]",
+    "[role=radiogroup]",
+    "[role=list]",
+    "[role=dialog]",
+  ].join(", ");
+
+  /** Прямоугольник элемента в координатах страницы. */
+  const boxOf = (element) => {
+    const rect = element?.getBoundingClientRect?.() ?? {
+      left: 0,
+      top: 0,
+      width: 0,
+      height: 0,
+    };
+    return {
+      x: rect.left + (view.scrollX ?? 0),
+      y: rect.top + (view.scrollY ?? 0),
+      width: rect.width,
+      height: rect.height,
+    };
+  };
+
+  /** Блок страницы под курсором: ближайший контейнер со своим смыслом. */
+  const blockRegion = (target) => {
+    let node = target;
+    while (node && node.nodeType === 1) {
+      if (node.matches?.(blockSelector)) {
+        return boxOf(node);
+      }
+      node = node.parentElement;
+    }
+    return target ? boxOf(target) : null;
+  };
+
+  /** Показать рамку выбранного региона. */
+  const drawRegion = (region) => {
+    if (!region) {
+      overlay.style.display = "none";
+      return;
+    }
+    overlay.style.display = "block";
+    overlay.style.left = `${region.x - (view.scrollX ?? 0)}px`;
+    overlay.style.top = `${region.y - (view.scrollY ?? 0)}px`;
+    overlay.style.width = `${region.width}px`;
+    overlay.style.height = `${region.height}px`;
+  };
+
   const preview = doc.createElement("div");
   preview.id = "satoi-region-preview";
   preview.style.position = "fixed";
@@ -408,7 +473,7 @@ export function startRegionPicker(doc = globalThis.document) {
     const dy = event.clientY - start.clientY;
     let region = null;
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
-      region = blockRegion(doc, start.target);
+      region = blockRegion(start.target);
     } else {
       region = {
         x: Math.min(start.x, start.x + dx),
@@ -418,7 +483,7 @@ export function startRegionPicker(doc = globalThis.document) {
       };
     }
     preview.style.display = "none";
-    drawRegion(overlay, region, view);
+    drawRegion(region);
     view.__satoiRegion = region;
     start = null;
     doc.removeEventListener("mousedown", onDown, true);
@@ -426,76 +491,15 @@ export function startRegionPicker(doc = globalThis.document) {
     doc.removeEventListener("mouseup", onUp, true);
   };
 
-  doc.addEventListener("mousedown", onDown, true);
-  doc.addEventListener("mousemove", onMove, true);
-  doc.addEventListener("mouseup", onUp, true);
+  // События слушаются на окне: так их не перехватит страница, и мышь,
+  // отпущенная за пределами окна, всё равно завершит выбор.
+  view.addEventListener("mousedown", onDown, true);
+  view.addEventListener("mousemove", onMove, true);
+  view.addEventListener("mouseup", onUp, true);
+  // Нативный перенос мышью (картинка на странице) отменяем: он перехватывает
+  // отпускание кнопки, и выбор региона не завершается.
+  doc.addEventListener("dragstart", (event) => event.preventDefault(), true);
   return true;
-}
-
-/** Блоки страницы, которые можно выбрать целиком. */
-const BLOCK_SELECTOR = [
-  "article",
-  "section",
-  "main",
-  "aside",
-  "header",
-  "footer",
-  "nav",
-  "form",
-  "table",
-  "fieldset",
-  "blockquote",
-  "figure",
-  "dialog",
-  "ul",
-  "ol",
-  "[role=region]",
-  "[role=group]",
-  "[role=radiogroup]",
-  "[role=list]",
-  "[role=dialog]",
-].join(", ");
-
-/** Прямоугольник элемента в координатах страницы. */
-function boxOf(doc, element) {
-  const rect = element?.getBoundingClientRect?.() ?? {
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-  };
-  const view = doc?.defaultView ?? globalThis;
-  return {
-    x: rect.left + (view.scrollX ?? 0),
-    y: rect.top + (view.scrollY ?? 0),
-    width: rect.width,
-    height: rect.height,
-  };
-}
-
-/** Блок страницы под курсором: ближайший контейнер со своим смыслом. */
-function blockRegion(doc, target) {
-  let node = target;
-  while (node && node.nodeType === 1) {
-    if (node.matches?.(BLOCK_SELECTOR)) {
-      return boxOf(doc, node);
-    }
-    node = node.parentElement;
-  }
-  return target ? boxOf(doc, target) : null;
-}
-
-/** Показать рамку выбранного региона. */
-function drawRegion(overlay, region, view) {
-  if (!region) {
-    overlay.style.display = "none";
-    return;
-  }
-  overlay.style.display = "block";
-  overlay.style.left = `${region.x - (view.scrollX ?? 0)}px`;
-  overlay.style.top = `${region.y - (view.scrollY ?? 0)}px`;
-  overlay.style.width = `${region.width}px`;
-  overlay.style.height = `${region.height}px`;
 }
 
 /** Прочитанный регион — прямоугольник, либо `null`. */

@@ -432,6 +432,31 @@ textarea {
   color: var(--fg-muted);
 }
 
+.message-body .table-scroll {
+  overflow-x: auto;
+  margin: 0 0 8px;
+}
+
+.message-body table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+.message-body th,
+.message-body td {
+  border: 1px solid var(--border);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.message-body th {
+  background: var(--bg-sunken);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .message-body a {
   color: var(--accent);
 }

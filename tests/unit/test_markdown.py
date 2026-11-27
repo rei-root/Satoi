@@ -48,3 +48,11 @@ def test_underscores_inside_words_are_not_italics(js):
     assert len(report["inlineEscape"]) == 1
     assert report["inlineEscape"][0]["type"] == "text"
     assert report["inlineEscape"][0]["value"] == "a_b_c не курсив"
+
+
+def test_table_is_parsed_into_cells(js):
+    report = js(MODULE, "run")
+    table = report["table"]
+    assert table["header"] == ["Колонка", "Отношение"]
+    assert table["rows"] == [["соль", "гидролиз"], ["NaNO₃", "соль"]]
+    assert table["alignments"] == [None, "center"]
