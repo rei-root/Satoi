@@ -58,12 +58,20 @@
 2. Нажмите «Загрузить временное дополнение…» и выберите `extension/manifest.json`.
 3. Откройте меню сайдбаров браузера (значок слева) и включите **Satoi**.
 
-Постоянная установка потребует сборки пакета для addons.mozilla.org — в
-этой версии сборка не настроена.
+Постоянная установка — пакет для Центра дополнений Firefox:
+
+```bash
+bin/package-extension.sh    # соберёт dist/satoi-0.2.0.xpi
+```
+
+Готовый пакет загружается в addons.mozilla.org («Отправить новую версию»):
+подпись ставит сам addons.mozilla.org, ключ подписи не нужен.
 
 ## Устройство
 
 ```
+bin/
+  package-extension.sh  сборка пакета для addons.mozilla.org
 extension/            само расширение
   manifest.json       Manifest V3: sidebar_action, storage, scripting
   _locales/{en,ru}/   строки интерфейса на двух языках
