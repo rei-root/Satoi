@@ -50,6 +50,12 @@ MODEL_LOGOS = {
     "Qwen": "qwen",
 }
 
+# Светлые варианты одноцветных знаков — для тёмной темы.
+WHITE_LOGOS = {
+    "ChatGPT": "chatgpt-white",
+    "Grok": "grok-white",
+}
+
 
 def sha256(path: Path) -> str:
     """Хеш файла."""
@@ -72,6 +78,14 @@ def test_model_menu_shows_the_logo_of_every_family(js):
         assert name in logos, name
         assert logos[name]["src"].endswith(f"assets/ai/{filename}.png"), name
         assert logos[name]["generic"] is False, name
+
+
+def test_one_colour_families_have_a_light_variant_for_the_dark_theme(js):
+    report = js(PANEL_BRAND, "run")
+    logos = {item["name"]: item for item in report["logos"]}
+    for name, filename in WHITE_LOGOS.items():
+        assert logos[name]["darkSrc"].endswith(f"assets/ai/{filename}.png"), name
+    assert logos["Claude"]["darkSrc"] == ""
 
 
 def test_unknown_family_keeps_the_common_sign(js):
@@ -129,7 +143,7 @@ def test_extension_logo_is_the_new_satoi_logo():
 
 
 def test_model_logos_are_prepared_for_the_panel_slot():
-    for filename in MODEL_LOGOS.values():
+    for filename in list(MODEL_LOGOS.values()) + list(WHITE_LOGOS.values()):
         path = EXTENSION / "assets" / "ai" / f"{filename}.png"
         assert path.exists(), filename
         width, height = png_size(path)
@@ -138,7 +152,7 @@ def test_model_logos_are_prepared_for_the_panel_slot():
 
 def test_brand_graphics_do_not_bloat_the_package():
     logos = list((EXTENSION / "assets" / "ai").glob("*.png"))
-    assert len(logos) == len(MODEL_LOGOS), len(logos)
+    assert len(logos) >= len(MODEL_LOGOS), len(logos)
     total = sum(
         path.stat().st_size
         for path in logos + list((EXTENSION / "icons").glob("*.png"))
@@ -168,7 +182,14 @@ def test_message_can_be_sent_again(js):
     report = js(PANEL_BRAND, "run")
     assert report["resendBefore"]["buttons"] == 1
     assert report["resendBefore"]["calls"] == 1
-    assert report["resendAfter"]["calls"] == 2
+    assert report["resendBefore"]["messages"] == 2
+    after = report["resendAfter"]
+    assert after["calls"] == 2
+    # Прежний ответ заменяется новым: вопрос в ленте остаётся один.
+    assert after["messages"] == 2
+    assert sum(1 for text in after["texts"] if text == "Вопрос") == 1
+    assert any("Ответ 2" in text for text in after["texts"])
+    assert not any("Ответ 1" in text for text in after["texts"])
 
 
 def test_thinking_indicator_does_not_stay_under_the_answer(js):

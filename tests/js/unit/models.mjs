@@ -1,6 +1,6 @@
 /** Модели: проверка формы привязки, семейство, маскирование ключа. */
 
-import { MODEL_LOGOS } from "../../../extension/src/logos.js";
+import { MODEL_LOGOS, MODEL_LOGOS_DARK } from "../../../extension/src/logos.js";
 import {
   detectFamily,
   maskKey,
@@ -41,6 +41,11 @@ export function run() {
       Object.keys(MODEL_LOGOS)
         .sort()
         .map((family) => [family, MODEL_LOGOS[family]]),
+    ),
+    logoFilesDark: Object.fromEntries(
+      Object.keys(MODEL_LOGOS_DARK)
+        .sort()
+        .map((family) => [family, MODEL_LOGOS_DARK[family]]),
     ),
     mask: maskKey(GOOD.apiKey),
     maskShort: maskKey("short"),

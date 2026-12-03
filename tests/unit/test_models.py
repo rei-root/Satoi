@@ -70,6 +70,14 @@ def test_every_family_of_the_owner_has_its_own_logo(js):
     assert logos["meta"] == "assets/ai/meta.png"
 
 
+def test_monochrome_families_have_a_light_variant_for_the_dark_theme(js):
+    report = js(MODULE, "run")
+    assert report["logoFilesDark"] == {
+        "gpt": "assets/ai/chatgpt-white.png",
+        "grok": "assets/ai/grok-white.png",
+    }
+
+
 def test_new_families_are_detected_by_identifier(js):
     report = js(MODULE, "run")
     families = report["families"]

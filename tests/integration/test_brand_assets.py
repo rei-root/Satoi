@@ -44,6 +44,12 @@ MODEL_LOGOS = (
     "qwen",
 )
 
+# Светлые варианты одноцветных знаков — для тёмной темы.
+WHITE_LOGOS = (
+    "chatgpt-white",
+    "grok-white",
+)
+
 
 def sha256(path: Path) -> str:
     """Хеш файла."""
@@ -74,7 +80,7 @@ def test_extension_logo_is_the_new_satoi_logo():
 
 
 def test_model_logos_are_prepared_for_a_small_slot():
-    for name in MODEL_LOGOS:
+    for name in MODEL_LOGOS + WHITE_LOGOS:
         path = EXTENSION / "assets" / "ai" / f"{name}.png"
         assert path.exists(), name
         width, height = png_size(path)

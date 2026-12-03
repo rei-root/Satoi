@@ -62,9 +62,11 @@ export async function run() {
   const logos = [...document.querySelectorAll("#model-menu .model-option")].map(
     (option) => {
       const image = option.querySelector("img.model-logo");
+      const light = option.querySelector("img.model-logo-dark");
       return {
         name: option.querySelector(".model-option-name").textContent,
         src: image ? image.getAttribute("src") : "",
+        darkSrc: light ? light.getAttribute("src") : "",
         generic: Boolean(option.querySelector("svg.model-logo")),
       };
     },
@@ -123,12 +125,15 @@ export async function run() {
   };
 
   // Переотправка сообщения: кнопка под сообщением пользователя.
+  let answerCount = 0;
   const resendEnv = await createPanelEnv({
-    respond: async () =>
-      sseResponse([
-        'data: {"choices":[{"delta":{"content":"Ответ"}}]}\n\n',
+    respond: async () => {
+      answerCount += 1;
+      return sseResponse([
+        `data: {"choices":[{"delta":{"content":"Ответ ${answerCount}"}}]}\n\n`,
         "data: [DONE]\n\n",
-      ]),
+      ]);
+    },
   });
   await bind(resendEnv.document, "Gateway", "gpt-4o");
   resendEnv.document.getElementById("composer-input").value = "Вопрос";
@@ -144,6 +149,8 @@ export async function run() {
     buttons: resendEnv.document.querySelectorAll("#messages .message-resend").length,
     calls: resendEnv.calls.filter((call) => call.url.includes("chat/completions"))
       .length,
+    messages: readMessages(resendEnv.document).length,
+    texts: readMessages(resendEnv.document).map((message) => message.text),
     activities: [
       ...resendEnv.document.querySelectorAll("#messages .activity-item"),
     ].map((node) => node.textContent),
@@ -154,10 +161,17 @@ export async function run() {
       resendEnv.calls.filter((call) => call.url.includes("chat/completions")).length > 1,
     { label: "повторный запрос" },
   );
-  await flush();
+  await waitFor(
+    () =>
+      readMessages(resendEnv.document).some((message) =>
+        message.text.includes("Ответ 2"),
+      ),
+    { label: "новый ответ" },
+  );
   const resendAfter = {
     calls: resendEnv.calls.filter((call) => call.url.includes("chat/completions"))
       .length,
+    messages: readMessages(resendEnv.document).length,
     texts: readMessages(resendEnv.document).map((message) => message.text),
   };
 

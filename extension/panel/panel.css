@@ -213,6 +213,11 @@ textarea {
   color: var(--fg-muted);
 }
 
+.model-logo-box {
+  display: inline-flex;
+  align-items: center;
+}
+
 .model-logo {
   display: block;
   flex: 0 0 auto;
@@ -220,15 +225,18 @@ textarea {
   height: 16px;
 }
 
-/* Логотип модели в тёмной теме стоит на светлой подложке: чёрные знаки
-   (ChatGPT, Grok) на тёмном фоне не видны. Рисованный общий знак подложки
-   не касается — он и так контрастный. */
-:root[data-theme="dark"] img.model-logo {
-  width: 20px;
-  height: 20px;
-  padding: 2px;
-  border-radius: 4px;
-  background: #ffffff;
+/* Одноцветные знаки (ChatGPT, Grok) приходят чёрными: в тёмной теме
+   показывается светлый вариант того же рисунка. */
+.model-logo-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .model-logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .model-logo-dark {
+  display: block;
 }
 
 .model-caret {
@@ -583,6 +591,9 @@ textarea {
 }
 
 .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 5px 8px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);

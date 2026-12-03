@@ -27,6 +27,14 @@ def test_every_model_shows_the_logo_of_its_family(js):
         assert logos[name]["generic"] is False, name
 
 
+def test_one_colour_families_have_a_light_variant_for_the_dark_theme(js):
+    report = js(MODULE, "run")
+    logos = {item["name"]: item for item in report["logos"]}
+    assert logos["ChatGPT"]["darkSrc"].endswith("assets/ai/chatgpt-white.png")
+    assert logos["Grok"]["darkSrc"].endswith("assets/ai/grok-white.png")
+    assert logos["Claude"]["darkSrc"] == ""
+
+
 def test_unknown_family_shows_the_common_sign(js):
     report = js(MODULE, "run")
     unknown = [
@@ -67,9 +75,14 @@ def test_message_can_be_sent_again(js):
     before = report["resendBefore"]
     assert before["buttons"] == 1
     assert before["calls"] == 1
+    assert before["messages"] == 2
     after = report["resendAfter"]
     assert after["calls"] == 2
-    assert sum(1 for text in after["texts"] if text == "Вопрос") == 2
+    # Прежний ответ заменяется новым: вопрос в ленте остаётся один.
+    assert after["messages"] == 2
+    assert sum(1 for text in after["texts"] if text == "Вопрос") == 1
+    assert any("Ответ 2" in text for text in after["texts"])
+    assert not any("Ответ 1" in text for text in after["texts"])
 
 
 def test_thinking_indicator_does_not_stay_under_the_answer(js):

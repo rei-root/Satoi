@@ -88,6 +88,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("close-button").title = t("closePanelButton");
     el("close-button").setAttribute("aria-label", t("closePanelButton"));
     el("model-label").textContent = t("modelLabel");
+    el("add-model-label").textContent = t("addModelButton");
     el("add-model-button").title = t("addModelButton");
     el("add-model-button").setAttribute("aria-label", t("addModelButton"));
     el("remove-model-button").title = t("removeModelButton");
@@ -382,10 +383,12 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
    * Задать вопрос активной модели.
    *
    * `prompt` — текст вопроса: из композера или из уже отправленного
-   * сообщения (переотправка). Пока идёт ответ, кнопка отправки уступает
-   * место кнопке остановки.
+   * сообщения (переотправка). `answerIndex` — индекс прежнего ответа,
+   * который заменяется новым: при переотправке вопрос остаётся на месте,
+   * а ответ модели встаёт на его место. Пока идёт ответ, кнопка отправки
+   * уступает место кнопке остановки.
    */
-  async function ask(prompt, { clearComposer = false } = {}) {
+  async function ask(prompt, { clearComposer = false, answerIndex = -1 } = {}) {
     if (state.busy) {
       return;
     }
@@ -409,11 +412,22 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     setStatus(state.t("statusThinking"));
 
     const conversation = currentConversation();
-    conversation.messages.push({ role: "user", text: prompt });
-    renderMessages();
-
     const answer = { role: "assistant", text: "", activities: [] };
-    conversation.messages.push(answer);
+    let history;
+    let answerPosition;
+    if (answerIndex >= 0) {
+      // Переотправка: прежний ответ заменяется новым, вопрос остаётся.
+      conversation.messages[answerIndex] = answer;
+      answerPosition = answerIndex;
+      history = conversation.messages
+        .slice(0, answerIndex - 1)
+        .filter((message) => !message.notice);
+    } else {
+      conversation.messages.push({ role: "user", text: prompt });
+      conversation.messages.push(answer);
+      answerPosition = conversation.messages.length - 1;
+      history = conversation.messages.slice(0, -2).filter((message) => !message.notice);
+    }
     answer.activities.push({
       kind: "thinking",
       text: state.t("activityThinking"),
@@ -444,7 +458,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     try {
       await runConversation({
         model,
-        history: conversation.messages.slice(0, -2).filter((message) => !message.notice),
+        history,
         prompt,
         pageText: payload.text,
         images: payload.images,
@@ -461,7 +475,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         onDelta: (chunk) => {
           answer.text += chunk;
           dropThinking(answer);
-          updateLastMessage(answer);
+          updateLastMessage(answer, answerPosition);
         },
         onStatus: (status) => {
           if (status?.kind === "search") {
@@ -544,9 +558,13 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     setStatus(state.t("statusIdle"));
   }
 
-  /** Обновить последнее сообщение на лету: текст и список действий. */
-  function updateLastMessage(message) {
-    const last = el("messages").lastElementChild;
+  /**
+   * Обновить сообщение на лету: текст и список действий.
+   * `index` — положение сообщения в ленте: ответ может прийти не в конец
+   * (переотправка заменяет прежний ответ на месте).
+   */
+  function updateLastMessage(message, index = -1) {
+    const last = el("messages").children[index] ?? el("messages").lastElementChild;
     if (!last) {
       return;
     }
@@ -791,11 +809,19 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         return;
       }
       const index = Number(button.dataset.resendIndex);
-      const message = currentConversation().messages[index];
-      if (!message || message.role !== "user") {
+      const conversation = currentConversation();
+      const question = conversation.messages[index];
+      if (!question || question.role !== "user") {
         return;
       }
-      ask(message.text);
+      const answerIndex = index + 1;
+      const answer = conversation.messages[answerIndex];
+      if (!answer || answer.role !== "assistant") {
+        // Ответа ещё нет — спрашиваем заново, отдельной парой сообщений.
+        ask(question.text);
+        return;
+      }
+      ask(question.text, { answerIndex });
     });
     el("new-chat-button").addEventListener("click", newChat);
     el("save-chat-button").addEventListener("click", saveChat);
