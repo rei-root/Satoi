@@ -155,12 +155,20 @@ export function splitActions(text) {
   return { text: visible.trim(), actions };
 }
 
+/** Отмена запроса: прерывание по команде пользователя. */
+function isAbort(error) {
+  return error?.name === "AbortError" || error?.kind === "aborted";
+}
+
 /**
  * Провести диалог с моделью.
  *
  * Ответ приходит по кускам — `onDelta` вызывается по мере поступления.
  * Если модель вызвала инструмент поиска, расширение выполняет поиск,
  * возвращает результаты модели и продолжает разговор.
+ *
+ * `signal` — сигнал отмены: пользователь может остановить генерацию, и
+ * запрос к модели прерывается.
  */
 export async function runConversation({
   model,
@@ -176,6 +184,7 @@ export async function runConversation({
   onStatus = () => {},
   search = {},
   maxToolRounds = 3,
+  signal,
 }) {
   const adapter = getAdapter(model?.provider);
   const tools = buildWebSearchTools(model?.provider, { enabled: webSearch });
@@ -194,8 +203,11 @@ export async function runConversation({
     const request = adapter.buildChatRequest({ model, messages, tools, stream: true });
     let response;
     try {
-      response = await fetchImpl(request.url, request.init);
+      response = await fetchImpl(request.url, { ...request.init, signal });
     } catch (error) {
+      if (isAbort(error)) {
+        throw new ChatError("генерация остановлена", { kind: "aborted" });
+      }
       throw new ChatError(
         `не удалось обратиться к модели: ${error?.message ?? error}`,
         { kind: "network" },
@@ -209,18 +221,25 @@ export async function runConversation({
     }
     const calls = new Map();
     let roundText = "";
-    for await (const event of parseSseStream(response.body)) {
-      const delta = adapter.extractDelta(event);
-      if (!delta) {
-        continue;
+    try {
+      for await (const event of parseSseStream(response.body)) {
+        const delta = adapter.extractDelta(event);
+        if (!delta) {
+          continue;
+        }
+        if (delta.type === "text") {
+          roundText += delta.text;
+          total += delta.text;
+          onDelta(delta.text);
+        } else if (delta.type === "tool_calls") {
+          collectToolCallFragments(calls, delta.toolCalls);
+        }
       }
-      if (delta.type === "text") {
-        roundText += delta.text;
-        total += delta.text;
-        onDelta(delta.text);
-      } else if (delta.type === "tool_calls") {
-        collectToolCallFragments(calls, delta.toolCalls);
+    } catch (error) {
+      if (isAbort(error)) {
+        throw new ChatError("генерация остановлена", { kind: "aborted" });
       }
+      throw error;
     }
     const toolCalls = [...calls.values()].filter((call) => call.name);
     if (!toolCalls.length || supportsNativeWebSearch(model?.provider)) {
@@ -230,7 +249,7 @@ export async function runConversation({
     for (const call of toolCalls) {
       const query = parseSearchQuery(call.arguments);
       onStatus({ kind: "search", query });
-      const found = await searchWeb(query, { ...search, fetchImpl });
+      const found = await searchWeb(query, { ...search, fetchImpl, signal });
       toolMessages.push({
         role: "tool",
         toolCallId: call.id,

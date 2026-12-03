@@ -1,0 +1,36 @@
+# Слой integration задачи 002-brand-icons-and-stop.
+# Проверки графики расширения: файлы владельца, их размеры и то, что панель
+# не перекрашивает логотипы.
+
+- id: IN-01
+  layer: integration
+  covers:
+  - R4
+  - R5
+  file: tests/integration/test_brand_assets.py
+  fn: test_interface_icons_are_the_files_the_owner_sent
+- id: IN-02
+  layer: integration
+  covers:
+  - R6
+  - AC2
+  file: tests/integration/test_brand_assets.py
+  fn: test_extension_logo_is_the_new_satoi_logo
+- id: IN-03
+  layer: integration
+  covers:
+  - R10
+  file: tests/integration/test_brand_assets.py
+  fn: test_model_logos_are_prepared_for_a_small_slot
+- id: IN-04
+  layer: integration
+  covers:
+  - R10
+  file: tests/integration/test_brand_assets.py
+  fn: test_brand_assets_do_not_bloat_the_package
+- id: IN-05
+  layer: integration
+  covers:
+  - R3
+  file: tests/integration/test_brand_assets.py
+  fn: test_model_logos_are_not_tinted_by_the_panel

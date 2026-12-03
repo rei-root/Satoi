@@ -14,8 +14,10 @@
     }
   },
   "icons": {
+    "32": "icons/satoi.svg",
     "48": "icons/satoi.svg",
-    "96": "icons/satoi.svg"
+    "96": "icons/satoi.svg",
+    "128": "icons/satoi.png"
   },
   "sidebar_action": {
     "default_panel": "panel/panel.html",

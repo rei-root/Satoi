@@ -51,9 +51,13 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     t: (key) => key,
     locale: "en",
     busy: false,
+    controller: null,
   };
 
   const el = (id) => document.getElementById(id);
+
+  /** Адрес файла расширения: логотипы и иконки лежат рядом с кодом. */
+  const urlFor = (path) => browser.runtime.getURL(path);
 
   /** Текущий диалог; при отсутствии — новый пустой. */
   function currentConversation() {
@@ -84,11 +88,13 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("close-button").title = t("closePanelButton");
     el("close-button").setAttribute("aria-label", t("closePanelButton"));
     el("model-label").textContent = t("modelLabel");
-    el("add-model-button").textContent = t("addModelButton");
+    el("add-model-button").title = t("addModelButton");
+    el("add-model-button").setAttribute("aria-label", t("addModelButton"));
     el("remove-model-button").title = t("removeModelButton");
     el("remove-model-button").setAttribute("aria-label", t("removeModelButton"));
     el("composer-input").placeholder = t("composerPlaceholder");
-    el("send-button").textContent = t("sendButton");
+    el("send-button-label").textContent = t("sendButton");
+    el("stop-button-label").textContent = t("stopButton");
     el("new-chat-button").textContent = t("newChatButton");
     el("save-chat-button").textContent = t("saveChatButton");
     el("select-region-button").textContent = t("selectRegionButton");
@@ -135,7 +141,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     const model = activeModel();
     const logo = el("model-select-logo");
     const name = el("model-select-name");
-    logo.replaceChildren(...(model ? [createLogo(document, model.family)] : []));
+    logo.replaceChildren(...(model ? [createLogo(document, model.family, urlFor)] : []));
     name.textContent = model ? model.name : state.t("modelPlaceholder");
     el("remove-model-button").hidden = !model;
 
@@ -153,7 +159,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       option.title = `${item.name} · ${maskKey(item.apiKey)}`;
       const logoBox = document.createElement("span");
       logoBox.className = "model-option-logo";
-      logoBox.replaceChildren(createLogo(document, item.family));
+      logoBox.replaceChildren(createLogo(document, item.family, urlFor));
       const label = document.createElement("span");
       label.className = "model-option-name";
       label.textContent = item.name;
@@ -171,7 +177,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     menu.appendChild(add);
   }
 
-  function messageNode(message) {
+  function messageNode(message, index = -1) {
     const node = document.createElement("div");
     node.className =
       message.role === "user" ? "message message-user" : "message message-assistant";
@@ -205,7 +211,32 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     if (activities) {
       node.appendChild(activities);
     }
+
+    if (message.role === "user") {
+      node.appendChild(messageActionsNode(index));
+    }
     return node;
+  }
+
+  /** Кнопка переотправки под сообщением пользователя. */
+  function messageActionsNode(index) {
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+    const resend = document.createElement("button");
+    resend.type = "button";
+    resend.className = "icon-button message-resend";
+    resend.title = state.t("resendButton");
+    resend.setAttribute("aria-label", state.t("resendButton"));
+    resend.dataset.resendIndex = String(index);
+    const icon = document.createElement("img");
+    icon.className = "icon icon-mono";
+    icon.src = urlFor("icons/refresh.png");
+    icon.alt = "";
+    icon.width = 14;
+    icon.height = 14;
+    resend.appendChild(icon);
+    actions.appendChild(resend);
+    return actions;
   }
 
   /** Список действий ассистента под ответом. */
@@ -244,8 +275,8 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       box.appendChild(noticeNode(state.t("welcomeTitle"), state.t("welcomeBody")));
       return;
     }
-    for (const message of conversation.messages) {
-      box.appendChild(messageNode(message));
+    for (const [index, message] of conversation.messages.entries()) {
+      box.appendChild(messageNode(message, index));
     }
     box.scrollTop = box.scrollHeight;
   }
@@ -269,6 +300,16 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     if (status) {
       status.textContent = text ?? "";
     }
+  }
+
+  /**
+   * Показать, что идёт генерация: вместо «Отправить» — «Остановить».
+   * Кнопка отправки при этом остаётся недоступной, чтобы вопрос не ушёл дважды.
+   */
+  function setBusy(busy) {
+    el("send-button").hidden = busy;
+    el("send-button").disabled = busy;
+    el("stop-button").hidden = !busy;
   }
 
   function renderRegion() {
@@ -328,13 +369,24 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
 
   // === действия =============================================================
 
-  /** Отправить вопрос активной модели. */
+  /** Отправить вопрос активной модели: текст берётся из композера. */
   async function send() {
-    if (state.busy) {
-      return;
-    }
     const prompt = el("composer-input").value.trim();
     if (!prompt) {
+      return;
+    }
+    await ask(prompt, { clearComposer: true });
+  }
+
+  /**
+   * Задать вопрос активной модели.
+   *
+   * `prompt` — текст вопроса: из композера или из уже отправленного
+   * сообщения (переотправка). Пока идёт ответ, кнопка отправки уступает
+   * место кнопке остановки.
+   */
+  async function ask(prompt, { clearComposer = false } = {}) {
+    if (state.busy) {
       return;
     }
     const model = activeModel();
@@ -348,13 +400,16 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       renderMessages();
       return;
     }
+    if (clearComposer) {
+      el("composer-input").value = "";
+    }
     state.busy = true;
-    el("send-button").disabled = true;
+    state.controller = new AbortController();
+    setBusy(true);
     setStatus(state.t("statusThinking"));
 
     const conversation = currentConversation();
     conversation.messages.push({ role: "user", text: prompt });
-    el("composer-input").value = "";
     renderMessages();
 
     const answer = { role: "assistant", text: "", activities: [] };
@@ -397,6 +452,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         webSearch: state.settings.webSearch,
         autofill: state.settings.autofill,
         fetchImpl,
+        signal: state.controller.signal,
         search: {
           backend: state.settings.searchEndpoint ? "custom" : "duckduckgo",
           endpoint: state.settings.searchEndpoint,
@@ -404,6 +460,7 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         },
         onDelta: (chunk) => {
           answer.text += chunk;
+          dropThinking(answer);
           updateLastMessage(answer);
         },
         onStatus: (status) => {
@@ -417,6 +474,18 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         },
       });
     } catch (error) {
+      if (error?.kind === "aborted") {
+        // Пользователь остановил генерацию: пришедшая часть ответа остаётся.
+        answer.activities.push({
+          kind: "stopped",
+          text: state.t("answerStopped"),
+        });
+        dropThinking(answer);
+        finishRequest();
+        renderMessages();
+        await persist();
+        return;
+      }
       const explanation = explainError(error, {
         hasImages: payload.images.length > 0,
       });
@@ -425,9 +494,8 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
         title: state.t(explanation.titleKey),
         detail: state.t(explanation.detailKey),
       };
-      state.busy = false;
-      el("send-button").disabled = false;
-      setStatus(state.t("statusIdle"));
+      dropThinking(answer);
+      finishRequest();
       renderMessages();
       await persist();
       return;
@@ -450,11 +518,30 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
       };
     }
 
-    state.busy = false;
-    el("send-button").disabled = false;
-    setStatus(state.t("statusIdle"));
+    dropThinking(answer);
+    finishRequest();
     renderMessages();
     await persist();
+  }
+
+  /**
+   * Убрать индикатор мысли.
+   * Он живёт, пока ответа нет: как только пришёл текст, надпись «Думаю...»
+   * под ответом больше не нужна.
+   */
+  function dropThinking(answer) {
+    const index = answer.activities.findIndex((item) => item.kind === "thinking");
+    if (index !== -1) {
+      answer.activities.splice(index, 1);
+    }
+  }
+
+  /** Завершить запрос: панель снова готова к вопросу. */
+  function finishRequest() {
+    state.busy = false;
+    state.controller = null;
+    setBusy(false);
+    setStatus(state.t("statusIdle"));
   }
 
   /** Обновить последнее сообщение на лету: текст и список действий. */
@@ -695,6 +782,21 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
     el("model-form-cancel").addEventListener("click", () => showView("chat"));
     el("model-form-save").addEventListener("click", saveModel);
     el("send-button").addEventListener("click", send);
+    el("stop-button").addEventListener("click", () => {
+      state.controller?.abort();
+    });
+    el("messages").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-resend-index]");
+      if (!button) {
+        return;
+      }
+      const index = Number(button.dataset.resendIndex);
+      const message = currentConversation().messages[index];
+      if (!message || message.role !== "user") {
+        return;
+      }
+      ask(message.text);
+    });
     el("new-chat-button").addEventListener("click", newChat);
     el("save-chat-button").addEventListener("click", saveChat);
     el("select-region-button").addEventListener("click", selectRegion);
@@ -797,6 +899,8 @@ export function createPanel({ document, window, browser, fetchImpl, store }) {
   return {
     init,
     send,
+    ask,
+    stop: () => state.controller?.abort(),
     newChat,
     saveChat,
     selectRegion,

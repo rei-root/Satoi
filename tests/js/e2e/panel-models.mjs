@@ -38,7 +38,7 @@ export async function run() {
 
   const bound = {
     name: document.getElementById("model-select-name").textContent,
-    hasLogo: Boolean(document.querySelector("#model-select-logo svg")),
+    hasLogo: Boolean(document.querySelector("#model-select-logo .model-logo")),
     options: document.querySelectorAll("#model-menu .model-option").length,
     formHidden: document.getElementById("view-model-form").hidden,
     stored: env.storage.get("models")?.length ?? 0,

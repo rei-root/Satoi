@@ -99,7 +99,7 @@ export function normalizeResults(payload) {
  * Ошибка сети — исключение: вызывающий покажет её в строке состояния.
  * `apiKey` — ключ своего сервиса поиска, если он его требует.
  */
-export async function searchWeb(query, { backend, endpoint, apiKey, fetchImpl }) {
+export async function searchWeb(query, { backend, endpoint, apiKey, fetchImpl, signal }) {
   const url = buildSearchUrl({ backend, endpoint, query });
   const headers = { Accept: "application/json" };
   if (apiKey) {
@@ -108,6 +108,7 @@ export async function searchWeb(query, { backend, endpoint, apiKey, fetchImpl })
   const response = await fetchImpl(url, {
     method: "GET",
     headers,
+    signal,
   });
   if (!response || !response.ok) {
     throw new Error(`поиск не удался: HTTP ${response ? response.status : "?"}`);

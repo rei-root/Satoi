@@ -1,0 +1,196 @@
+task_id: 002-brand-icons-and-stop
+oracle:
+  path: tests/oracle/test_satoi_brand_oracle.py
+  command: python3 -m pytest tests/oracle/test_satoi_brand_oracle.py -q
+  sha256: a79f782fee9a1dc7a9fbe6cec94206167688a46af73f69ce263e4c7de370163f
+  recorded_at: '2026-12-03T14:53:24+00:00'
+red_output: 'E   AssertionError: chatgpt
+
+  E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]: Cannot
+  find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported from
+  /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_model_menu_shows_the_logo_of_every_family
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_unknown_family_keeps_the_common_sign
+
+  11 failed, 1 passed in 0.53s
+
+
+  E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]: Cannot
+  find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported from
+  /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+  E   AssertionError: в разметке остались рисованные иконки
+
+  E   AssertionError: icons/add.png
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_panel_buttons_are_drawn_with_the_icons_of_the_owner
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_panel_markup_has_no_drawn_icons_left
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_icons_of_the_owner_are_copied_without_changes
+
+  11 failed, 1 passed in 0.53s
+
+
+  E   FileNotFoundError: [Errno 2] No such file or directory: ''/tmp/satoi-brand-red/extension/icons/satoi.png''
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_extension_logo_is_the_new_satoi_logo
+
+  11 failed, 1 passed in 0.53s
+
+
+  E   AssertionError: chatgpt
+
+  E   AssertionError: 0
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_model_logos_are_prepared_for_the_panel_slot
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_brand_graphics_do_not_bloat_the_package
+
+  11 failed, 1 passed in 0.53s
+
+
+  E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]: Cannot
+  find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported from
+  /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_generation_can_be_stopped
+
+  11 failed, 1 passed in 0.53s
+
+
+  E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]: Cannot
+  find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported from
+  /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_message_can_be_sent_again
+
+  FAILED tests/oracle/test_satoi_brand_oracle.py::test_thinking_indicator_does_not_stay_under_the_answer
+
+  11 failed, 1 passed in 0.53s'
+passability: 'Логотипы семейств рядом с названием модели. В меню на чистой основной
+  ветке логотипов семейств нет вовсе: проверка падает на отсутствии модуля панели,
+  а проверка «незнакомое семейство» — на том же отсутствии. Проходимость доказана
+  в рабочем дереве задачи: тот же файл оракула проходит целиком — `python3 -m pytest
+  tests/oracle/test_satoi_brand_oracle.py -q --tb=line --no-header` → `12 passed`,
+  код возврата 0.
+
+
+  Иконки кнопок панели — файлы владельца. На чистой основной ветке в разметке остались
+  рисованные SVG-иконки, файлов иконок в расширении нет, хеши не совпадают. Проходимость
+  доказана в рабочем дереве задачи: те же 12 проверок проходят целиком — `12 passed`,
+  код возврата 0.
+
+
+  Логотип расширения — новая фирменная иконка. На чистой основной ветке растровой
+  версии логотипа нет, а SVG — прежний, с чат-пузырём. Проходимость доказана в рабочем
+  дереве задачи: те же проверки проходят целиком — `12 passed`, код возврата 0.
+
+
+  Файлы логотипов семейств и вес графики. На чистой основной ветке файлов логотипов
+  нет вовсе (ноль файлов), проверка размера и проверка веса падают. Проходимость доказана
+  в рабочем дереве задачи: те же проверки проходят целиком — `12 passed`, код возврата
+  0.
+
+
+  Остановка генерации. На чистой основной ветке остановить ответ нечем: кнопки остановки
+  в панели нет, и проверка падает на отсутствии модуля панели. Проходимость доказана
+  в рабочем дереве задачи: те же проверки проходят целиком — `12 passed`, код возврата
+  0.
+
+
+  Переотправка сообщения и «Думаю...» под готовым ответом. На чистой основной ветке
+  кнопки переотправки нет, а «Думаю...» остаётся под ответом. Проходимость доказана
+  в рабочем дереве задачи: те же проверки проходят целиком — `12 passed`, код возврата
+  0.'
+records:
+- id: OR-001
+  red_output: 'E   AssertionError: chatgpt
+
+    E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]: Cannot
+    find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported from
+    /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_model_menu_shows_the_logo_of_every_family
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_unknown_family_keeps_the_common_sign
+
+    11 failed, 1 passed in 0.53s'
+  passability: 'Логотипы семейств рядом с названием модели. В меню на чистой основной
+    ветке логотипов семейств нет вовсе: проверка падает на отсутствии модуля панели,
+    а проверка «незнакомое семейство» — на том же отсутствии. Проходимость доказана
+    в рабочем дереве задачи: тот же файл оракула проходит целиком — `python3 -m pytest
+    tests/oracle/test_satoi_brand_oracle.py -q --tb=line --no-header` → `12 passed`,
+    код возврата 0.'
+- id: OR-002
+  red_output: 'E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]:
+    Cannot find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported
+    from /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+    E   AssertionError: в разметке остались рисованные иконки
+
+    E   AssertionError: icons/add.png
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_panel_buttons_are_drawn_with_the_icons_of_the_owner
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_panel_markup_has_no_drawn_icons_left
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_icons_of_the_owner_are_copied_without_changes
+
+    11 failed, 1 passed in 0.53s'
+  passability: 'Иконки кнопок панели — файлы владельца. На чистой основной ветке в
+    разметке остались рисованные SVG-иконки, файлов иконок в расширении нет, хеши
+    не совпадают. Проходимость доказана в рабочем дереве задачи: те же 12 проверок
+    проходят целиком — `12 passed`, код возврата 0.'
+- id: OR-003
+  red_output: 'E   FileNotFoundError: [Errno 2] No such file or directory: ''/tmp/satoi-brand-red/extension/icons/satoi.png''
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_extension_logo_is_the_new_satoi_logo
+
+    11 failed, 1 passed in 0.53s'
+  passability: 'Логотип расширения — новая фирменная иконка. На чистой основной ветке
+    растровой версии логотипа нет, а SVG — прежний, с чат-пузырём. Проходимость доказана
+    в рабочем дереве задачи: те же проверки проходят целиком — `12 passed`, код возврата
+    0.'
+- id: OR-004
+  red_output: 'E   AssertionError: chatgpt
+
+    E   AssertionError: 0
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_model_logos_are_prepared_for_the_panel_slot
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_brand_graphics_do_not_bloat_the_package
+
+    11 failed, 1 passed in 0.53s'
+  passability: 'Файлы логотипов семейств и вес графики. На чистой основной ветке файлов
+    логотипов нет вовсе (ноль файлов), проверка размера и проверка веса падают. Проходимость
+    доказана в рабочем дереве задачи: те же проверки проходят целиком — `12 passed`,
+    код возврата 0.'
+- id: OR-005
+  red_output: 'E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]:
+    Cannot find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported
+    from /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_generation_can_be_stopped
+
+    11 failed, 1 passed in 0.53s'
+  passability: 'Остановка генерации. На чистой основной ветке остановить ответ нечем:
+    кнопки остановки в панели нет, и проверка падает на отсутствии модуля панели.
+    Проходимость доказана в рабочем дереве задачи: те же проверки проходят целиком
+    — `12 passed`, код возврата 0.'
+- id: OR-006
+  red_output: 'E   AssertionError: ошибка в коде расширения: Error [ERR_MODULE_NOT_FOUND]:
+    Cannot find module ''/tmp/satoi-brand-red/tests/js/e2e/panel-brand.mjs'' imported
+    from /tmp/satoi-brand-red/tests/js/bridge.mjs
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_message_can_be_sent_again
+
+    FAILED tests/oracle/test_satoi_brand_oracle.py::test_thinking_indicator_does_not_stay_under_the_answer
+
+    11 failed, 1 passed in 0.53s'
+  passability: 'Переотправка сообщения и «Думаю...» под готовым ответом. На чистой
+    основной ветке кнопки переотправки нет, а «Думаю...» остаётся под ответом. Проходимость
+    доказана в рабочем дереве задачи: те же проверки проходят целиком — `12 passed`,
+    код возврата 0.'

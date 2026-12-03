@@ -1,5 +1,6 @@
 /** Модели: проверка формы привязки, семейство, маскирование ключа. */
 
+import { MODEL_LOGOS } from "../../../extension/src/logos.js";
 import {
   detectFamily,
   maskKey,
@@ -25,11 +26,22 @@ export function run() {
       claude: detectFamily("claude-sonnet-4-5"),
       gpt: detectFamily("gpt-4o"),
       gemini: detectFamily("gemini-2.0-flash"),
-      llama: detectFamily("llama-3.3-70b"),
+      meta: detectFamily("meta-llama/Llama-3.3-70b"),
       mistral: detectFamily("mistral-large-latest"),
       deepseek: detectFamily("deepseek-chat"),
+      qwen: detectFamily("qwen3-max"),
+      grok: detectFamily("grok-4"),
+      kimi: detectFamily("moonshotai/kimi-k2"),
+      minimax: detectFamily("MiniMax-M3"),
+      gigachat: detectFamily("GigaChat-Pro"),
+      glm: detectFamily("glm-4.6"),
       generic: detectFamily("my-local-model"),
     },
+    logoFiles: Object.fromEntries(
+      Object.keys(MODEL_LOGOS)
+        .sort()
+        .map((family) => [family, MODEL_LOGOS[family]]),
+    ),
     mask: maskKey(GOOD.apiKey),
     maskShort: maskKey("short"),
     maskEmpty: maskKey(""),

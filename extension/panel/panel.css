@@ -34,6 +34,12 @@
   box-sizing: border-box;
 }
 
+/* Атрибут hidden прячет элемент. Правило сильнее авторских display у кнопок:
+   иначе «Стоп» и «Отправить» показывались бы одновременно. */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   height: 100%;
@@ -98,6 +104,33 @@ textarea {
   cursor: pointer;
 }
 
+/* Иконки приходят файлами. Одноцветные приходят чёрными: в светлой теме
+   их приглушает прозрачность, в тёмной — переворачивает цвет, иначе чёрный
+   знак на тёмном фоне не виден. Цветные иконки (зелёная «добавить», красная
+   «остановить») остаются как есть. */
+.icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.icon-mono {
+  opacity: 0.75;
+}
+
+:root[data-theme="dark"] .icon-mono {
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+/* Знак на акцентной кнопке: подпись в светлой теме белая, в тёмной тёмная. */
+.icon-on-accent {
+  filter: invert(1);
+}
+
+:root[data-theme="dark"] .icon-on-accent {
+  filter: none;
+}
+
 .icon-button:hover {
   background: var(--bg-elevated);
   color: var(--fg);
@@ -108,10 +141,6 @@ textarea {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-}
-
-.view[hidden] {
-  display: none;
 }
 
 .view-header {
@@ -187,11 +216,25 @@ textarea {
 .model-logo {
   display: block;
   flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+/* Логотип модели в тёмной теме стоит на светлой подложке: чёрные знаки
+   (ChatGPT, Grok) на тёмном фоне не видны. Рисованный общий знак подложки
+   не касается — он и так контрастный. */
+:root[data-theme="dark"] img.model-logo {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #ffffff;
 }
 
 .model-caret {
-  color: var(--fg-muted);
   flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
 }
 
 .model-menu {
@@ -209,10 +252,6 @@ textarea {
   box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
   max-height: 260px;
   overflow-y: auto;
-}
-
-.model-menu[hidden] {
-  display: none;
 }
 
 .model-option {
@@ -317,6 +356,18 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* Кнопка переотправки — под сообщением пользователя. */
+.message-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.message-resend {
+  width: 24px;
+  height: 24px;
 }
 
 .activity-item {
@@ -547,6 +598,9 @@ textarea {
 
 .primary-button {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 14px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -559,6 +613,25 @@ textarea {
 .primary-button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+/* Кнопка остановки появляется вместо «Отправить», пока идёт генерация. */
+.stop-button {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--fg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stop-button:hover {
+  background: var(--bg-sunken);
 }
 
 .toggle {

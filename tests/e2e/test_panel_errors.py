@@ -20,4 +20,5 @@ def test_technical_details_are_not_shown(js):
 def test_the_panel_stays_usable_after_a_failure(js):
     report = js(MODULE, "run")
     assert report["sendEnabled"] is True
-    assert report["activityItems"]
+    # Индикатор мысли живёт, пока ответа нет: после отказа он тоже исчезает.
+    assert "Thinking..." not in report["activityItems"]

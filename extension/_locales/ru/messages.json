@@ -119,6 +119,18 @@
     "message": "Отправить",
     "description": "Button that sends the message."
   },
+  "stopButton": {
+    "message": "Остановить",
+    "description": "Button that stops the generation of the answer."
+  },
+  "resendButton": {
+    "message": "Отправить заново",
+    "description": "Button under the user's message: sends the message again."
+  },
+  "answerStopped": {
+    "message": "Ответ остановлен",
+    "description": "Note under the answer that the user stopped."
+  },
   "newChatButton": {
     "message": "Новый диалог",
     "description": "Button that starts a new conversation."

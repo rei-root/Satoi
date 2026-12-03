@@ -37,10 +37,48 @@ def test_model_family_detected_by_identifier(js):
     assert families["claude"] == "claude"
     assert families["gpt"] == "gpt"
     assert families["gemini"] == "gemini"
-    assert families["llama"] == "llama"
+    assert families["meta"] == "meta"
     assert families["mistral"] == "mistral"
     assert families["deepseek"] == "deepseek"
     assert families["generic"] == "generic"
+
+
+def test_every_family_of_the_owner_has_its_own_logo(js):
+    report = js(MODULE, "run")
+    families = report["families"]
+    logos = report["logoFiles"]
+    assert set(logos) == {
+        "claude",
+        "deepseek",
+        "gemini",
+        "gigachat",
+        "glm",
+        "gpt",
+        "grok",
+        "kimi",
+        "meta",
+        "minimax",
+        "mistral",
+        "qwen",
+    }
+    for family, path in logos.items():
+        assert family in families, family
+        assert path.startswith("assets/ai/"), family
+        assert path.endswith(".png"), family
+    assert logos["gpt"] == "assets/ai/chatgpt.png"
+    assert logos["claude"] == "assets/ai/claude.png"
+    assert logos["meta"] == "assets/ai/meta.png"
+
+
+def test_new_families_are_detected_by_identifier(js):
+    report = js(MODULE, "run")
+    families = report["families"]
+    assert families["qwen"] == "qwen"
+    assert families["grok"] == "grok"
+    assert families["kimi"] == "kimi"
+    assert families["minimax"] == "minimax"
+    assert families["gigachat"] == "gigachat"
+    assert families["glm"] == "glm"
 
 
 def test_api_key_is_masked_for_display(js):

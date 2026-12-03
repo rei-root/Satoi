@@ -1,0 +1,22 @@
+# Слой unit задачи 002-brand-icons-and-stop.
+# Модульные проверки: семейство модели по идентификатору и карта логотипов.
+
+- id: UT-01
+  layer: unit
+  covers:
+  - R2
+  file: tests/unit/test_models.py
+  fn: test_model_family_detected_by_identifier
+- id: UT-02
+  layer: unit
+  covers:
+  - R2
+  file: tests/unit/test_models.py
+  fn: test_new_families_are_detected_by_identifier
+- id: UT-03
+  layer: unit
+  covers:
+  - R1
+  - R2
+  file: tests/unit/test_models.py
+  fn: test_every_family_of_the_owner_has_its_own_logo

@@ -16,22 +16,14 @@
             class="icon-button"
             type="button"
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
-              <path
-                d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm8.5 3.6c0-.5-.05-1-.14-1.47l2.02-1.53-1.9-3.3-2.38.96a7.6 7.6 0 0 0-2.55-1.48L15.2 2.5h-3.8l-.36 2.68a7.6 7.6 0 0 0-2.54 1.48l-2.39-.96-1.9 3.3 2.03 1.53a8.3 8.3 0 0 0 0 2.94l-2.03 1.53 1.9 3.3 2.39-.96a7.6 7.6 0 0 0 2.54 1.48l.36 2.68h3.8l.36-2.68a7.6 7.6 0 0 0 2.55-1.48l2.38.96 1.9-3.3-2.02-1.53c.09-.48.14-.97.14-1.47Z"
-              />
-            </svg>
+            <img class="icon icon-mono" src="../icons/settings.png" alt="" width="18" height="18" />
           </button>
           <button
             id="close-button"
             class="icon-button"
             type="button"
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
-              <path
-                d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"
-              />
-            </svg>
+            <img class="icon icon-mono" src="../icons/cancel.png" alt="" width="18" height="18" />
           </button>
         </div>
       </header>
@@ -51,22 +43,20 @@
             >
               <span id="model-select-logo" class="model-select-logo"></span>
               <span id="model-select-name" class="model-select-name"></span>
-              <svg class="model-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
-                <path d="M7 10l5 5 5-5H7Z" />
-              </svg>
+              <img id="model-caret" class="icon icon-mono model-caret" src="../icons/arrow-down.png" alt="" width="14" height="14" />
             </button>
             <ul id="model-menu" class="model-menu" role="listbox" hidden></ul>
           </div>
-          <button id="add-model-button" class="text-button" type="button"></button>
+          <button id="add-model-button" class="icon-button" type="button">
+            <img class="icon" src="../icons/add.png" alt="" width="18" height="18" />
+          </button>
           <button
             id="remove-model-button"
             class="icon-button"
             type="button"
             hidden
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
-              <path d="M9 3.5h6l.8 1.5H18V7H6V5h2.2L9 3.5Zm-2 4.5h10l-.8 12.2a1.6 1.6 0 0 1-1.6 1.5H9.4a1.6 1.6 0 0 1-1.6-1.5L7 8Z" />
-            </svg>
+            <img class="icon icon-mono" src="../icons/trash.png" alt="" width="16" height="16" />
           </button>
           <span id="status" class="status"></span>
         </div>
@@ -99,7 +89,14 @@
             <input type="checkbox" id="quick-web-search" />
             <span id="quick-web-search-label"></span>
           </label>
-          <button id="send-button" class="primary-button" type="button"></button>
+          <button id="send-button" class="primary-button" type="button">
+            <img class="icon icon-on-accent" src="../icons/arrow-up.png" alt="" width="14" height="14" />
+            <span id="send-button-label"></span>
+          </button>
+          <button id="stop-button" class="stop-button" type="button" hidden>
+            <img class="icon" src="../icons/stop.png" alt="" width="16" height="16" />
+            <span id="stop-button-label"></span>
+          </button>
         </div>
       </section>
 
@@ -107,9 +104,7 @@
         <header class="view-header">
           <h2 id="settings-title" class="view-title"></h2>
           <button id="settings-back-button" class="icon-button" type="button">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
-              <path d="M15.5 4 7 12l8.5 8 1.5-1.6L10.1 12 17 5.6 15.5 4Z" />
-            </svg>
+            <img class="icon icon-mono" src="../icons/arrow-left.png" alt="" width="18" height="18" />
           </button>
         </header>
 

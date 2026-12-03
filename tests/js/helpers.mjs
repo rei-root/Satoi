@@ -18,12 +18,12 @@ import { createStore } from "../../extension/src/store.js";
 export const ROOT = path.resolve(fileURLToPath(new URL("../../", import.meta.url)));
 
 /** Ответ с потоком событий SSE. */
-export function sseResponse(chunks, { status = 200 } = {}) {
+export function sseResponse(chunks, { status = 200, open = false, signal = null } = {}) {
   const encoder = new TextEncoder();
   return {
     ok: status >= 200 && status < 300,
-    status,
     headers: { get: () => "text/event-stream" },
+    status,
     async text() {
       return chunks.join("");
     },
@@ -37,6 +37,16 @@ export function sseResponse(chunks, { status = 200 } = {}) {
       start(controller) {
         for (const chunk of chunks) {
           controller.enqueue(encoder.encode(chunk));
+        }
+        if (open) {
+          // Поток не закрывается: ответ модели «думает». Отмена запроса
+          // обрывает его, как это делает настоящий fetch.
+          signal?.addEventListener("abort", () => {
+            controller.error(
+              new DOMException("The operation was aborted.", "AbortError"),
+            );
+          });
+          return;
         }
         controller.close();
       },

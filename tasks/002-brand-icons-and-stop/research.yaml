@@ -1,0 +1,115 @@
+entries:
+- id: SRC-1
+  phase: интервью
+  kind: api
+  title: 'MDN — manifest.json: icons (иконка расширения в списке дополнений)'
+  findings: 'Иконку расширения можно отдать одним SVG: Firefox масштабирует его сам,
+    поэтому отдельные растровые размеры не нужны. Обязательны xmlns и viewBox. Значит
+    новый логотип Satoi кладём в extension/icons/satoi.svg и объявляем в манифесте;
+    PNG того же логотипа держим рядом как растровую версию для листинга дополнений.'
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/icons
+  version: MDN, страница изменена 2026-03-22
+  currency_evidence: MDN отмечает правку страницы 22.03.2026; в системе Firefox 161.0
+    ключ icons и sidebar_action.default_icon принимают SVG, страница перечитана целиком
+    2026-12-03
+  topics:
+  - 'icons: {размер: путь} — иконка расширения в about:addons'
+  - 'SVG: обязательны xmlns и viewBox, браузер масштабирует сам'
+  - одним SVG-файлом можно объявить несколько размеров
+  - prefers-color-scheme внутри SVG — светлая и тёмная иконка
+  deprecated_apis: []
+  applies_to: []
+  recorded_at: '2026-12-03T13:57:38+00:00'
+- id: SRC-2
+  phase: интервью
+  kind: api
+  title: 'MDN — Fetch API: отмена запроса через AbortController'
+  findings: 'Отмена запроса — штатная возможность fetch: контроллер с signal в init,
+    abort() прерывает и сам запрос, и чтение тела. Значит остановка генерации — это
+    AbortController в панели, который передаётся в runConversation и дальше в fetch
+    запроса. Поток SSE при отмене падает с AbortError, и его надо отличать от сетевой
+    ошибки: остановка по кнопке — не поломка, а решение пользователя.'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Fetch_API/Using_Fetch
+  version: MDN, страница изменена 2025-08-20
+  currency_evidence: MDN отмечает правку страницы 20.08.2025; AbortController и signal
+    в RequestInit — действующая часть Fetch API в Firefox 161.0, страница перечитана
+    2026-12-03
+  topics:
+  - AbortController и signal в RequestInit
+  - abort() прерывает и сам запрос, и чтение тела ответа
+  - отменённый запрос отклоняется с AbortError
+  deprecated_apis: []
+  applies_to: []
+  recorded_at: '2026-12-03T13:57:38+00:00'
+- id: SRC-3
+  phase: интервью
+  kind: api
+  title: 'MDN — CSS mask-image (маска по альфа-каналу: кандидат на тонировку знаков)'
+  findings: 'Маска по альфа-каналу дала бы одноцветным знакам цвет текста панели.
+    Но MDN прямо пишет, что значением <image> принимаются только источники, отданные
+    по http(s): ресурсы расширения (moz-extension://) под это правило не подпадают,
+    и маска рискует не отрисоваться. Поэтому одноцветные знаки (все иконки интерфейса,
+    логотипы ChatGPT и Grok) тонируются CSS-фильтром invert в тёмной теме.'
+  url: https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image
+  version: MDN, страница изменена 2026-11-10
+  currency_evidence: MDN отмечает правку страницы 10.11.2026; свойство Baseline, доступно
+    во всех браузерах с декабря 2023, Firefox 161.0 — поддерживается
+  topics:
+  - mask-image — маска по альфа-каналу изображения
+  - в качестве <image> принимаются только источники по http(s)
+  - mask-mode по умолчанию match-source
+  deprecated_apis: []
+  applies_to: []
+  recorded_at: '2026-12-03T13:57:38+00:00'
+- id: SRC-4
+  phase: интервью
+  kind: capabilities
+  title: Возможности платформы для задачи 002 и решения по каждой
+  findings: Перечислены найденные возможности платформы; по каждой принято решение
+    (нужно / не_нужно / отложено) с причиной. Решения «нужно» связаны с требованиями
+    интервью через поле capabilities.
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json
+  version: Firefox 161 / MDN; страницы SRC-1, SRC-2, SRC-3 просмотрены 2026-12-03
+  currency_evidence: сводная запись по страницам SRC-1, SRC-2, SRC-3; манифест Firefox
+    161.0 и страница manifest.json (правка 27.08.2026) перечитаны 2026-12-03
+  topics:
+  - иконка расширения и панели одним SVG
+  - отмена запроса к модели через AbortController
+  - тонировка одноцветных знаков под тему
+  - маска по альфа-каналу
+  - логотипы семейств моделей файлами расширения
+  - знаки семейств, нарисованные кодом
+  deprecated_apis: []
+  applies_to:
+  - package: pytest
+    version: '9.1'
+  capabilities:
+  - id: C-1
+    name: Иконка расширения и панели одним SVG (manifest icons, sidebar_action.default_icon)
+    decision: нужно
+    rationale: 'владелец: «обновить логотип самого расширения в меню» — новый Satoi-logo.svg'
+  - id: C-2
+    name: Отмена запроса к модели через AbortController (signal в fetch)
+    decision: нужно
+    rationale: 'владелец: «добавить возможность остановки генерации ответа»'
+  - id: C-3
+    name: Тонировка одноцветных знаков под тему (CSS filter invert)
+    decision: нужно
+    rationale: иконки интерфейса и логотипы ChatGPT и Grok одноцветные — в тёмной
+      теме без тонировки не видны
+  - id: C-4
+    name: Маска по альфа-каналу для знаков (CSS mask-image)
+    decision: не_нужно
+    rationale: 'MDN: значением <image> в mask-image принимаются только http(s)-источники;
+      ресурсы moz-extension:// под правило не подпадают'
+  - id: C-5
+    name: Логотипы семейств моделей файлами расширения (<img> по семейству)
+    decision: нужно
+    rationale: 'владелец: «рядом с названием ИИ в выпадающем меню должны отображаться
+      логотипы этих ИИ»'
+  - id: C-6
+    name: Знаки семейств, нарисованные кодом (extension/src/logos.js)
+    decision: не_нужно
+    rationale: владелец просит настоящие логотипы вендоров; собственные геометрические
+      знаки больше не нужны
+  recorded_at: '2026-12-03T13:57:38+00:00'

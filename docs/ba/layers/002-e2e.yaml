@@ -1,0 +1,47 @@
+# Слой e2e задачи 002-brand-icons-and-stop.
+# Проверки панели: логотипы в меню моделей, иконки кнопок, остановка
+# генерации, переотправка сообщения, индикатор мысли.
+
+- id: EE-01
+  layer: e2e
+  covers:
+  - R1
+  - R2
+  - AC1
+  file: tests/e2e/test_panel_brand.py
+  fn: test_every_model_shows_the_logo_of_its_family
+- id: EE-02
+  layer: e2e
+  covers:
+  - R2
+  file: tests/e2e/test_panel_brand.py
+  fn: test_unknown_family_shows_the_common_sign
+- id: EE-03
+  layer: e2e
+  covers:
+  - R4
+  - R5
+  - AC3
+  file: tests/e2e/test_panel_brand.py
+  fn: test_panel_buttons_use_the_icons_of_the_owner
+- id: EE-04
+  layer: e2e
+  covers:
+  - R7
+  - AC4
+  file: tests/e2e/test_panel_brand.py
+  fn: test_generation_can_be_stopped
+- id: EE-05
+  layer: e2e
+  covers:
+  - R8
+  - AC5
+  file: tests/e2e/test_panel_brand.py
+  fn: test_message_can_be_sent_again
+- id: EE-06
+  layer: e2e
+  covers:
+  - R9
+  - AC6
+  file: tests/e2e/test_panel_brand.py
+  fn: test_thinking_indicator_does_not_stay_under_the_answer

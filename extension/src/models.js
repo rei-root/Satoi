@@ -14,10 +14,14 @@ const FAMILY_RULES = [
   ["gemini", /gemini/i],
   ["deepseek", /deepseek/i],
   ["mistral", /mistral|mixtral|codestral|ministral/i],
-  ["llama", /llama/i],
+  ["meta", /llama|\bmeta\b|meta-?ai/i],
   ["qwen", /qwen/i],
   ["grok", /grok/i],
   ["gpt", /\bgpt-|\bo1\b|\bo3\b|\bo4\b/i],
+  ["kimi", /kimi|moonshot/i],
+  ["minimax", /minimax/i],
+  ["gigachat", /gigachat/i],
+  ["glm", /\bglm|z\.ai|zhipu/i],
 ];
 
 /**
