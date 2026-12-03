@@ -89,3 +89,18 @@ def test_thinking_indicator_does_not_stay_under_the_answer(js):
     report = js(MODULE, "run")
     activities = report["resendBefore"]["activities"]
     assert "Thinking..." not in activities
+
+
+def test_owners_answers_of_the_second_round_are_honoured(js):
+    report = js(MODULE, "run")
+    # Кнопка добавления модели: и иконка, и подпись.
+    assert report["icons"]["add"].endswith("icons/add.png")
+    assert report["addLabel"].strip()
+    # Переотправка заменяет прежний ответ новым.
+    assert report["resendAfter"]["messages"] == report["resendBefore"]["messages"]
+    assert any("Ответ 2" in text for text in report["resendAfter"]["texts"])
+    assert not any("Ответ 1" in text for text in report["resendAfter"]["texts"])
+    # У одноцветных знаков есть светлый вариант для тёмной темы.
+    logos = {item["name"]: item for item in report["logos"]}
+    assert logos["ChatGPT"]["darkSrc"].endswith("assets/ai/chatgpt-white.png")
+    assert logos["Grok"]["darkSrc"].endswith("assets/ai/grok-white.png")

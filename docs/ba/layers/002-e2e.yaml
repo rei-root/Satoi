@@ -45,3 +45,12 @@
   - AC6
   file: tests/e2e/test_panel_brand.py
   fn: test_thinking_indicator_does_not_stay_under_the_answer
+- id: EE-07
+  layer: e2e
+  covers:
+  - ASSUMED-1
+  - R3
+  - R4
+  - R8
+  file: tests/e2e/test_panel_brand.py
+  fn: test_owners_answers_of_the_second_round_are_honoured

@@ -113,3 +113,113 @@ entries:
     rationale: владелец просит настоящие логотипы вендоров; собственные геометрические
       знаки больше не нужны
   recorded_at: '2026-12-03T13:57:38+00:00'
+- id: SRC-19
+  phase: код
+  kind: api
+  title: 'MDN — manifest.json: icons (иконка расширения в списке дополнений)'
+  findings: 'Иконку расширения отдаём одним SVG: Firefox масштабирует его сам. У присланного
+    владельцем Satoi-logo.svg есть xmlns и viewBox, а вложенный блок C2PA — это дополнительное
+    пространство имён; страница прямо предупреждает, что Firefox не гарантирует иконки
+    с особыми пространствами имён. Поэтому SVG показан в браузере проверен (Firefox
+    161 отрисовал его и как <img>, и как фон), а растровая версия 128 px объявлена
+    в манифесте отдельным размером.'
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/icons
+  version: MDN, страница изменена 2026-03-22
+  currency_evidence: MDN отмечает правку страницы 22.03.2026; в системе Firefox 161.0
+    ключ icons и sidebar_action.default_icon принимают SVG, страница перечитана 2026-12-03
+    под код
+  topics:
+  - 'icons: {размер: путь} — иконка расширения в about:addons'
+  - 'SVG: обязательны xmlns и viewBox, браузер масштабирует сам'
+  - одним SVG-файлом можно объявить несколько размеров
+  deprecated_apis: []
+  applies_to: []
+  recorded_at: '2026-12-03T16:15:51+00:00'
+- id: SRC-20
+  phase: код
+  kind: api
+  title: 'MDN — Fetch API: отмена запроса через AbortController'
+  findings: 'Кнопка остановки — это AbortController в панели: его signal уходит в
+    runConversation и дальше в fetch запроса. Отмена прерывает и сам запрос, и чтение
+    тела: поток SSE при этом падает с AbortError, и его надо отличать от сетевой ошибки
+    — остановка по кнопке не поломка. Тот же signal передан в запрос веб-поиска: он
+    тоже часть генерации.'
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Fetch_API/Using_Fetch
+  version: MDN, страница изменена 2025-08-20
+  currency_evidence: MDN отмечает правку страницы 20.08.2025; AbortController и signal
+    в RequestInit — действующая часть Fetch API в Firefox 161.0, страница перечитана
+    2026-12-03 под код
+  topics:
+  - AbortController и signal в RequestInit
+  - abort() прерывает и сам запрос, и чтение тела ответа
+  - отменённый запрос отклоняется с AbortError
+  deprecated_apis: []
+  applies_to: []
+  recorded_at: '2026-12-03T16:15:51+00:00'
+- id: SRC-21
+  phase: код
+  kind: api
+  title: 'MDN — CSS mask-image (маска по альфа-каналу: кандидат на тонировку знаков)'
+  findings: 'Маска дала бы знакам цвет текста панели, но MDN прямо пишет, что значением
+    <image> принимаются только источники по http(s), а ресурсы расширения (moz-extension://)
+    под это правило не подпадают. Знаки тонируются CSS-фильтром invert в тёмной теме,
+    а логотипы моделей не тонируются вовсе: у одноцветных знаков есть светлые варианты
+    того же рисунка, которые показывает тема.'
+  url: https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image
+  version: MDN, страница изменена 2026-11-10
+  currency_evidence: MDN отмечает правку страницы 10.11.2026; свойство Baseline, доступно
+    во всех браузерах с декабря 2023, Firefox 161.0 — поддерживается, страница перечитана
+    2026-12-03 под код
+  topics:
+  - mask-image — маска по альфа-каналу изображения
+  - в качестве <image> принимаются только источники по http(s)
+  - mask-mode по умолчанию match-source
+  deprecated_apis: []
+  applies_to: []
+  recorded_at: '2026-12-03T16:15:51+00:00'
+- id: SRC-22
+  phase: код
+  kind: capabilities
+  title: Возможности платформы под код задачи 002 и решения по каждой
+  findings: Перечислены найденные возможности платформы; по каждой принято решение
+    (нужно / не_нужно / отложено) с причиной. Решения «нужно» связаны с требованиями
+    интервью через поле capabilities.
+  url: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json
+  version: Firefox 161 / MDN; страницы SRC-19, SRC-20, SRC-21 просмотрены 2026-12-03
+  currency_evidence: сводная запись по страницам SRC-19, SRC-20, SRC-21; манифест
+    Firefox 161.0 перечитан 2026-12-03 под код
+  topics:
+  - иконка расширения SVG и растровая
+  - отмена запроса к модели
+  - тонировка знаков под тему
+  - маска по альфа-каналу
+  - показ логотипа семейства по теме
+  deprecated_apis: []
+  applies_to:
+  - package: pytest
+    version: '9.1'
+  capabilities:
+  - id: C-8
+    name: Иконка расширения SVG плюс растровая версия в манифесте
+    decision: нужно
+    rationale: 'владелец: «обновить логотип самого расширения в меню»'
+  - id: C-9
+    name: Отмена запроса к модели через AbortController
+    decision: нужно
+    rationale: 'владелец: «добавить возможность остановки генерации ответа»'
+  - id: C-10
+    name: Тонировка одноцветных знаков фильтром invert в тёмной теме
+    decision: нужно
+    rationale: иконки интерфейса приходят чёрными — в тёмной теме без тонировки их
+      не видно
+  - id: C-11
+    name: Показ второго файла логотипа по теме (светлый вариант одноцветного знака)
+    decision: нужно
+    rationale: 'владелец прислал белые варианты логотипов GPT и Grok: рисунок остаётся
+      цветным, но в тёмной теме виден'
+  - id: C-12
+    name: Маска по альфа-каналу для знаков (CSS mask-image)
+    decision: не_нужно
+    rationale: 'MDN: значением <image> в mask-image принимаются только http(s)-источники;
+      ресурсы moz-extension:// под правило не подпадают'
+  recorded_at: '2026-12-03T16:15:51+00:00'

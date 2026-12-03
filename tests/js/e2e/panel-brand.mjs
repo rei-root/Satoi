@@ -83,6 +83,10 @@ export async function run() {
     stop: iconOf(document, "stop-button"),
   };
 
+  // У кнопки добавления модели и иконка, и подпись.
+  const addLabel =
+    document.getElementById("add-model-label")?.textContent ?? "";
+
   // Остановка генерации: ответ модели не заканчивается, пока его не остановят.
   const stopEnv = await createPanelEnv({
     respond: async (url, init) => {
@@ -178,6 +182,7 @@ export async function run() {
   return {
     logos,
     icons,
+    addLabel,
     stopBefore,
     stopAfter,
     resendBefore,

@@ -1,0 +1,14 @@
+# Слой e2e задачи 002-brand-icons-and-stop, второй круг.
+# Уточнения владельца от 2026-12-03 стали требованием ASSUMED-1 — покрыты
+# одной проверкой: подпись кнопки, замена ответа при переотправке и светлые
+# варианты одноцветных логотипов.
+
+- id: EE-07
+  layer: e2e
+  covers:
+  - ASSUMED-1
+  - R3
+  - R4
+  - R8
+  file: tests/e2e/test_panel_brand.py
+  fn: test_owners_answers_of_the_second_round_are_honoured
